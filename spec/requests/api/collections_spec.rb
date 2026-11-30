@@ -302,7 +302,7 @@ RSpec.describe "API::Collections", type: :request, api: true do
     context 'when given a valid access token and invalid data' do
       before { user.destroy! }
 
-      let(:collection_attributes) { super().except(:version) }
+      let(:collection_attributes) { super().except(:title) }
 
       it 'returns unprocessable entity' do
         request

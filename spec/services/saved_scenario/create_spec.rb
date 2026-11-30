@@ -50,6 +50,57 @@ describe SavedScenario::Create, type: :service do
       end
     end
 
+    context 'when given no area_code or end_year' do
+      let(:params) { { scenario_id: 1, title: 'Hey' } }
+
+      before do
+        allow(client).to receive(:get).with('/api/v3/scenarios/1').and_return(
+          instance_double(Faraday::Response, body: { 'id' => 1, 'area_code' => 'nl2019', 'end_year' => 2040 })
+        )
+      end
+
+      it 'is successful' do
+        expect(result).to be_success
+      end
+
+      it 'infers the area_code from the API scenario' do
+        expect(result.value!.area_code).to eq('nl2019')
+      end
+
+      it 'infers the end_year from the API scenario' do
+        expect(result.value!.end_year).to eq(2040)
+      end
+    end
+
+    context 'when given no area_code or end_year and no client' do
+      let(:params) { { scenario_id: 1, title: 'Hey' } }
+      let(:result) { described_class.call(nil, params, user) }
+
+      it 'is not successful' do
+        expect(result).to be_failure
+      end
+
+      it 'reports the missing area_code and end_year' do
+        expect(result.failure.attribute_names).to include(:area_code, :end_year)
+      end
+
+      it 'saves nothing' do
+        expect { result }.not_to change(SavedScenario, :count)
+      end
+    end
+
+    context 'when given area_code and end_year' do
+      let(:params) { { scenario_id: 1, area_code: 'nl2016', end_year: 2050, title: 'Hey' } }
+
+      before { allow(client).to receive(:get) }
+
+      it 'does not fetch the API scenario' do
+        result
+
+        expect(client).not_to have_received(:get)
+      end
+    end
+
     context 'when ETEngine fails to bind the Session' do
       let(:params) { { scenario_id: 1, area_code: :nl2016, end_year: 2050, title: 'Hey' } }
 

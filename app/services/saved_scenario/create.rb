@@ -46,7 +46,12 @@ class SavedScenario::Create
 
   # The owner is set only after the bind: assigning it creates the owner's role, which saves the record
   def saved_scenario_attrs
-    params.merge(private: params.fetch(:private, user.private_scenarios), version: version)
+    params.merge(
+      private: params.fetch(:private, user.private_scenarios),
+      version: version,
+      area_code: area_code,
+      end_year: end_year
+    )
   end
 
   def params
@@ -56,6 +61,22 @@ class SavedScenario::Create
   # Stable version tag
   def version
     Version.find_by(tag: params[:version]) || Version.default
+  end
+
+  # Part of a fix for API v1: clients that omit area_code and end_year get them from the API
+  # scenario. Without an http_client they stay blank, so validation fails the create.
+  def area_code
+    params[:area_code] || inferred["area_code"]
+  end
+
+  def end_year
+    params[:end_year] || inferred["end_year"]
+  end
+
+  def inferred
+    return {} unless http_client && params[:scenario_id]
+
+    @inferred ||= http_client.get("/api/v3/scenarios/#{params[:scenario_id]}").body
   end
 
   def enqueue_callbacks
