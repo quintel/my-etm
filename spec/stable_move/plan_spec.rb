@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-describe StableMove::Plan, type: :service do
+describe StableMove::Plan do
   let(:user) { create(:user) }
   let(:target) { create(:version, tag: "2027", hidden: true) }
 

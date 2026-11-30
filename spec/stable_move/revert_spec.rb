@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-describe StableMove::Revert, type: :service do
+describe StableMove::Revert do
   let(:user) { create(:user) }
   let(:target) { create(:version, tag: "2027", hidden: true) }
   let(:log) { StableMove::Log.new(Pathname.new(Dir.mktmpdir).join("move_log.jsonl")) }
