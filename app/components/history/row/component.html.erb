@@ -38,7 +38,7 @@
 
     <%# GRID COL 4 %>
     <div class="flex mt-2 text-midnight-400" data-toggle-form-target="controls">
-      <% if @collaborator %>
+      <% if @can_edit %>
         <span class="mr-0 ml-auto p-2 pl-6">
           <%= render(Hovercard::Component.new(path: '', text: t('.edit_description'))) do %>
             <div class="transition text-sm hover:text-midnight-800 hover:cursor-pointer" data-action="click->toggle-form#showEdit">
@@ -47,7 +47,7 @@
           <% end %>
         </span>
       <% end %>
-      <% if @owner && @restorable %>
+      <% if @can_restore && @restorable %>
         <span class="mr-0 ml-2 p-2 pl-6">
           <%= render(Hovercard::Component.new(path: '', text: t('.restore_description'))) do %>
             <div class="transition text-sm hover:text-midnight-800 hover:cursor-pointer" data-action="click->toggle-form#showRestore">

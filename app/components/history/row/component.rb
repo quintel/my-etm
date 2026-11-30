@@ -3,13 +3,13 @@ module History::Row
     include Turbo::FramesHelper
     include ButtonHelper
 
-    def initialize(historical_version:, tag:, update_path:, restore_path:, owner: false, collaborator: false, restorable: true)
+    def initialize(historical_version:, tag:, update_path:, restore_path:, can_edit: false, can_restore: false, restorable: true)
       @historical_version = historical_version
       @tag = tag
       @update_path = update_path
       @restore_path = restore_path
-      @owner = owner
-      @collaborator = collaborator
+      @can_edit = can_edit
+      @can_restore = can_restore
       @restorable = restorable
     end
 

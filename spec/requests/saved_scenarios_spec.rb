@@ -75,6 +75,8 @@ RSpec.describe "/saved_scenarios", type: :request do
       let(:page) { Nokogiri::HTML(response.body) }
       let(:edit_link) { page.at_css("a[href='#{edit_saved_scenario_path(user_scenario)}']") }
       let(:privacy_button) { page.at_css("form[action='#{unpublish_saved_scenario_path(user_scenario)}'] button") }
+      let(:discard_button) { page.at_css("form[action='#{discard_saved_scenario_path(user_scenario)}'] button") }
+      let(:access_link) { page.at_css("a[href='#{saved_scenario_users_path(user_scenario)}']") }
 
       context 'when an admin views a scenario they hold no role on' do
         before do
@@ -89,10 +91,31 @@ RSpec.describe "/saved_scenarios", type: :request do
         it 'enables the privacy toggle' do
           expect(privacy_button[:class]).not_to include('pointer-events-none')
         end
+
+        it 'enables the discard button' do
+          expect(discard_button[:class]).not_to include('pointer-events-none')
+        end
+
+        it 'shows the manage access link' do
+          expect(access_link).to be_present
+        end
+      end
+
+      context 'when an admin views a discarded scenario they hold no role on' do
+        before do
+          user_scenario.update!(discarded_at: Time.current)
+          sign_in(admin)
+          get saved_scenario_url(user_scenario)
+        end
+
+        it 'shows the permanent delete link' do
+          expect(page.at_css("a[href='#{confirm_destroy_saved_scenario_path(user_scenario)}']")).to be_present
+        end
       end
 
       context 'when an admin views a featured scenario' do
         before do
+          user_scenario.update!(description: 'A description, so only the sidebar could link to edit')
           FactoryBot.create(:featured_scenario, saved_scenario: user_scenario)
           sign_in(admin)
           get saved_scenario_url(user_scenario)
@@ -115,6 +138,14 @@ RSpec.describe "/saved_scenarios", type: :request do
 
         it 'disables the privacy toggle' do
           expect(privacy_button[:class]).to include('pointer-events-none')
+        end
+
+        it 'hides the discard button' do
+          expect(discard_button).to be_nil
+        end
+
+        it 'hides the manage access link' do
+          expect(access_link).to be_nil
         end
       end
     end
