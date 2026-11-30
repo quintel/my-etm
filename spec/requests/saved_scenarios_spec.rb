@@ -70,6 +70,54 @@ RSpec.describe "/saved_scenarios", type: :request do
         expect(response).to be_successful
       end
     end
+
+    describe 'sidebar' do
+      let(:page) { Nokogiri::HTML(response.body) }
+      let(:edit_link) { page.at_css("a[href='#{edit_saved_scenario_path(user_scenario)}']") }
+      let(:privacy_button) { page.at_css("form[action='#{unpublish_saved_scenario_path(user_scenario)}'] button") }
+
+      context 'when an admin views a scenario they hold no role on' do
+        before do
+          sign_in(admin)
+          get saved_scenario_url(user_scenario)
+        end
+
+        it 'shows the edit link' do
+          expect(edit_link).to be_present
+        end
+
+        it 'enables the privacy toggle' do
+          expect(privacy_button[:class]).not_to include('pointer-events-none')
+        end
+      end
+
+      context 'when an admin views a featured scenario' do
+        before do
+          FactoryBot.create(:featured_scenario, saved_scenario: user_scenario)
+          sign_in(admin)
+          get saved_scenario_url(user_scenario)
+        end
+
+        it 'hides the edit link in favour of the feature form' do
+          expect(edit_link).to be_nil
+        end
+      end
+
+      context 'when a user views a public scenario they hold no role on' do
+        before do
+          sign_in(FactoryBot.create(:user))
+          get saved_scenario_url(user_scenario)
+        end
+
+        it 'hides the edit link' do
+          expect(edit_link).to be_nil
+        end
+
+        it 'disables the privacy toggle' do
+          expect(privacy_button[:class]).to include('pointer-events-none')
+        end
+      end
+    end
   end
 
   describe "GET /edit" do

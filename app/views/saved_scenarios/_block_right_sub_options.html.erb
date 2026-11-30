@@ -9,7 +9,7 @@
     title: t("scenario_bar.private.#{saved_scenario.private}"),
     icon_on:'eye-slash',
     icon_off: 'eye',
-    available: saved_scenario.collaborator?(current_user) && !saved_scenario.discarded?
+    available: can?(:update, saved_scenario) && !saved_scenario.discarded?
   ))%>
 <% end %>
 <% if current_user&.admin? && !saved_scenario.discarded? %>
@@ -28,7 +28,7 @@
 <% end %>
 <% if
   !(current_user&.admin? && saved_scenario.featured?) &&
-  (saved_scenario.collaborator?(current_user) && !saved_scenario.discarded?)%>
+  (can?(:update, saved_scenario) && !saved_scenario.discarded?)%>
   <%= render(Hovercard::Component.new(
       path: '',
       text: t("scenario_bar.edit.description")
