@@ -374,13 +374,33 @@ RSpec.describe 'API::SavedScenarios', :api, type: :request do
       end
     end
 
+    context 'when given no area_code or end_year' do
+      let(:scenario_attributes) { super().except(:area_code, :end_year) }
+
+      before do
+        allow(client).to receive(:get).with('/api/v3/scenarios/1').and_return(
+          instance_double(Faraday::Response, body: { 'id' => 1, 'area_code' => 'nl2019', 'end_year' => 2040 })
+        )
+      end
+
+      it 'returns created' do
+        request
+        expect(response).to have_http_status(:created)
+      end
+
+      it 'takes the area_code and end_year from the API scenario' do
+        request
+        expect(user.saved_scenarios.last).to have_attributes(area_code: 'nl2019', end_year: 2040)
+      end
+    end
+
     context 'when given a valid access token and invalid data' do
       before do
         response
         user.destroy!
       end
 
-      let(:scenario_attributes) { super().except(:area_code) }
+      let(:scenario_attributes) { super().except(:title) }
 
       it 'returns unprocessable entity' do
         request
@@ -389,7 +409,7 @@ RSpec.describe 'API::SavedScenarios', :api, type: :request do
 
       it 'answers the failure as a list of full messages' do
         request
-        expect(response.parsed_body).to eq('errors' => [ "Area code can't be blank" ])
+        expect(response.parsed_body).to eq('errors' => [ "Title can't be blank" ])
       end
 
       it 'does not create a saved scenario' do

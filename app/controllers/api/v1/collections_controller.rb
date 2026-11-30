@@ -1,6 +1,6 @@
 module Api
   module V1
-    class CollectionsController < BaseController            
+    class CollectionsController < BaseController
       wrap_parameters false
 
       check_authorization
@@ -32,7 +32,7 @@ module Api
       def create
         Api::CreateCollection.new.call(
           user: current_user,
-          params: collection_params.to_h.symbolize_keys
+          params: collection_params.to_h.symbolize_keys.merge(version: active_version.tag)
         ).either(
           ->(collection)   { render json: collection, status: :created },
           ->(errors) { render json: errors, status: :unprocessable_entity }
@@ -65,6 +65,10 @@ module Api
         # Support both flat and nested collection params (Make sure there is no automatic wrapping)
         coll_params = params[:collection].present? ? params.require(:collection) : params
         coll_params.permit(:title, :area_code, :end_year, :version, :interpolation, :discarded, saved_scenario_ids: [], scenario_ids: [])
+      end
+
+      def active_version
+        Version.find_by(tag: collection_params[:version]) || Version.default
       end
     end
   end
