@@ -126,6 +126,30 @@ RSpec.describe "/saved_scenarios", type: :request do
         end
       end
 
+      context 'when an admin views a featured scenario without a description' do
+        before do
+          FactoryBot.create(:featured_scenario, saved_scenario: user_scenario)
+          sign_in(admin)
+          get saved_scenario_url(user_scenario)
+        end
+
+        it 'hides the create description link in favour of the feature form' do
+          expect(edit_link).to be_nil
+        end
+      end
+
+      context 'when the owner views their scenario without a description' do
+        before do
+          sign_in(user)
+          get saved_scenario_url(user_scenario)
+        end
+
+        it 'shows the create description link' do
+          link = page.at_css(".show-description a[href='#{edit_saved_scenario_path(user_scenario)}']")
+          expect(link).to be_present
+        end
+      end
+
       context 'when a user views a public scenario they hold no role on' do
         before do
           sign_in(FactoryBot.create(:user))

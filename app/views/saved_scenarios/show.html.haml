@@ -27,7 +27,7 @@
 .mt-5.show-description
   - if @saved_scenario.localized_description(I18n.locale).presence
     = @saved_scenario.localized_description(I18n.locale)
-  - elsif @saved_scenario.description.blank? && can?(:update, @saved_scenario) && !@saved_scenario.discarded?
+  - elsif @saved_scenario.description.blank? && can_edit_scenario_details?(@saved_scenario)
     =link_to edit_saved_scenario_path(@saved_scenario), class: 'hover:underline' do
       = t('scenario.no_description')
       = t('scenario.create_description')

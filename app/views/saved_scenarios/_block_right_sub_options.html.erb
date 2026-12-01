@@ -26,9 +26,7 @@
     )%>
   <% end %>
 <% end %>
-<% if
-  !(current_user&.admin? && saved_scenario.featured?) &&
-  (can?(:update, saved_scenario) && !saved_scenario.discarded?)%>
+<% if can_edit_scenario_details?(saved_scenario) %>
   <%= render(Hovercard::Component.new(
       path: '',
       text: t("scenario_bar.edit.description")
