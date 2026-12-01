@@ -32,7 +32,9 @@ module Api
       def create
         Api::CreateCollection.new.call(
           user: current_user,
-          params: collection_params.to_h.symbolize_keys.merge(version: active_version.tag)
+          params: { interpolation: false }
+            .merge(collection_params.to_h.symbolize_keys)
+            .merge(version: active_version.tag)
         ).either(
           ->(collection)   { render json: collection, status: :created },
           ->(errors) { render json: errors, status: :unprocessable_entity }
