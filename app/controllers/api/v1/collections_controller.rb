@@ -70,7 +70,7 @@ module Api
       end
 
       def active_version
-        Version.find_by(tag: collection_params[:version]) || Version.default
+        requested_version(collection_params[:version])
       end
     end
   end

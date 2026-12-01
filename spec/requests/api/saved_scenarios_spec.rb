@@ -332,6 +332,16 @@ RSpec.describe 'API::SavedScenarios', :api, type: :request do
       end
     end
 
+    context 'when a stable engine names the Version in a header' do
+      let!(:stable) { create(:version, tag: '2027') }
+      let(:headers) { access_token_header(user, :write).merge('X-Etm-Version' => '2027') }
+
+      it 'saves the scenario on that Version' do
+        request
+        expect(user.saved_scenarios.last.version).to eq(stable)
+      end
+    end
+
     context 'when ETEngine refuses to bind the scenario' do
       let(:scenario_attributes) { { saved_scenario: super().merge(version: Version.default.tag) } }
 

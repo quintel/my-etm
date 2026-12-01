@@ -112,6 +112,12 @@ module Api
       def require_user
         render_not_found(errors: ['User not identified']) unless current_user
       end
+
+      # TEMPORARY(v1-engine-proxy): a stable engine's nginx names its Version on calls it proxies here,
+      # as clients of the old engine endpoints often send none.
+      def requested_version(tag)
+        Version.find_by(tag: tag.presence || request.headers["X-Etm-Version"]) || Version.default
+      end
     end
   end
 end

@@ -277,6 +277,17 @@ RSpec.describe "API::Collections", type: :request, api: true do
       end
     end
 
+    context 'when a stable engine names the Version in a header' do
+      let!(:stable) { create(:version, tag: '2027') }
+      let(:collection_attributes) { super().except(:version) }
+      let(:headers) { access_token_header(user, :write).merge('X-Etm-Version' => '2027') }
+
+      it 'creates the collection on that Version' do
+        request
+        expect(user.collections.last.version).to eq(stable)
+      end
+    end
+
     context 'when given a valid access token and data, but the user does not exist' do
       before { user.destroy! }
 
