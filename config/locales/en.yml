@@ -325,6 +325,9 @@ en:
       01_html: |
         This scenario was created in the 2025.01 version of the ETM
         which was released in April 2025. <a href="https://docs.energytransitionmodel.com/main/user_manual/model-versions" target="_blank" class="underline mt-5 hover:text-midnight-800">Learn more..</a>
+    2027_html: |
+      This scenario was created in the 2027 version of the ETM
+      which was released in December 2026. <a href="https://docs.energytransitionmodel.com/main/user_manual/model-versions" target="_blank" class="underline mt-5 hover:text-midnight-800">Learn more..</a>
   layouts:
     welcome_back:
       title: Welcome to My Scenarios!
