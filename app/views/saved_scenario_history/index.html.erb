@@ -22,8 +22,8 @@
         restore_path: saved_scenario_restore_history_path(
             id: @saved_scenario.id, scenario_id: historical_version.scenario_id
         ),
-        owner: @saved_scenario.owner?(current_user),
-        collaborator: @saved_scenario.collaborator?(current_user),
+        can_restore: can?(:destroy, @saved_scenario),
+        can_edit: can?(:update, @saved_scenario),
         restorable: @saved_scenario.scenario_id != historical_version.scenario_id
     )) %>
   </turbo-frame>

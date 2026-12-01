@@ -35,7 +35,7 @@
         <%= render(Collections::SavedScenario::Component.new(
           path: saved_scenario_path(saved_scenario),
           saved_scenario: saved_scenario,
-          access: !saved_scenario.private? || saved_scenario.viewer?(current_user)
+          access: can?(:read, saved_scenario)
         ))%>
       <% end %>
     </div>

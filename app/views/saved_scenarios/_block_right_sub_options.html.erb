@@ -9,7 +9,7 @@
     title: t("scenario_bar.private.#{saved_scenario.private}"),
     icon_on:'eye-slash',
     icon_off: 'eye',
-    available: saved_scenario.collaborator?(current_user) && !saved_scenario.discarded?
+    available: can?(:update, saved_scenario) && !saved_scenario.discarded?
   ))%>
 <% end %>
 <% if current_user&.admin? && !saved_scenario.discarded? %>
@@ -26,9 +26,7 @@
     )%>
   <% end %>
 <% end %>
-<% if
-  !(current_user&.admin? && saved_scenario.featured?) &&
-  (saved_scenario.collaborator?(current_user) && !saved_scenario.discarded?)%>
+<% if can_edit_scenario_details?(saved_scenario) %>
   <%= render(Hovercard::Component.new(
       path: '',
       text: t("scenario_bar.edit.description")
@@ -43,7 +41,7 @@
     ))%>
   <% end %>
 <% end %>
-<% if saved_scenario.owner?(current_user)%>
+<% if can?(:destroy, saved_scenario) %>
   <%= render(Hovercard::Component.new(
     path: '',
     text: t("scenario_bar.discarded.description.#{saved_scenario.discarded?}", deleted_after: SavedScenario::AUTO_DELETES_AFTER.in_days.to_i)
@@ -55,11 +53,11 @@
       title: t("scenario_bar.discarded.#{saved_scenario.discarded?}"),
       icon_on: 'arrow-uturn-up',
       icon_off: 'trash',
-      available: saved_scenario.collaborator?(current_user)
+      available: can?(:update, saved_scenario)
     ))%>
   <% end %>
 <% end %>
-<% if saved_scenario.owner?(current_user) && saved_scenario.discarded? %>
+<% if can?(:destroy, saved_scenario) && saved_scenario.discarded? %>
   <%= render(Hovercard::Component.new(
     path: '',
     text: t("scenario_bar.destroy.description")

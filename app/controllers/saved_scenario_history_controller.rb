@@ -8,8 +8,6 @@ class SavedScenarioHistoryController < ApplicationController
     authorize!(:update, @saved_scenario)
   end
 
-  helper_method :editable_saved_scenario?
-
   # GET /saved_scenarios/:id/history
   def index
     version_tags_result = ApiScenario::VersionTags::FetchAll.call(
@@ -107,15 +105,6 @@ class SavedScenarioHistoryController < ApplicationController
     scenarios[discard_no + 1...]
   end
 
-  # This determines whether the SavedScenario is editable by the current_user
-  def editable_saved_scenario?(saved_scenario = nil)
-    saved_scenario ||= @saved_scenario
-
-    saved_scenario.collaborator?(current_user) ||
-      saved_scenario.owner?(current_user) ||
-      current_user&.admin?
-  end
-
   # The component for a scenario history row
   def history_component(historical_version)
     History::Row::Component.new(
@@ -129,8 +118,8 @@ class SavedScenarioHistoryController < ApplicationController
         id: @saved_scenario.id,
         scenario_id: historical_version.scenario_id
       ),
-      owner: @saved_scenario.owner?(current_user),
-      collaborator: @saved_scenario.collaborator?(current_user),
+      can_restore: can?(:destroy, @saved_scenario),
+      can_edit: can?(:update, @saved_scenario),
       restorable: @saved_scenario.scenario_id != historical_version.scenario_id
     )
   end

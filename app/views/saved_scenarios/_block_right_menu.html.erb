@@ -12,7 +12,7 @@
       icon: 'clock',
       active: controller_name == 'saved_scenario_history')
     )%>
-    <% if saved_scenario.owner?(current_user) || current_user&.admin? %>
+    <% if can?(:destroy, saved_scenario) %>
       <%= render(SavedScenarios::NavItem::Component.new(
         path: saved_scenario_users_path(saved_scenario),
         title: t('scenario_bar.manage_access'),

@@ -28,7 +28,7 @@ describe SavedScenarioHistoryController, vcr: true do
           'last_updated_at' => 2.days.ago.to_json
         },
         "122" => {},
-        "111" => {}
+        "111" => { 'description' => 'my first version', 'last_updated_at' => 3.days.ago.to_json }
       }
     ))
     allow(MyEtm::Auth).to receive(:engine_client).and_return(client)
@@ -81,6 +81,39 @@ describe SavedScenarioHistoryController, vcr: true do
         saved_scenario.reload
         expect(saved_scenario.scenario_id).to eq(111)
       end
+    end
+  end
+
+  context 'with an admin without a role on the scenario' do
+    before do
+      sign_in create(:admin)
+      get :index, params: { saved_scenario_id: saved_scenario.id }
+    end
+
+    it 'offers to edit a version description' do
+      expect(response.body).to include('toggle-form#showEdit')
+    end
+
+    it 'offers to restore an earlier version' do
+      expect(response.body).to include('toggle-form#showRestore')
+    end
+  end
+
+  context 'with a collaborator on the scenario' do
+    before do
+      collaborator = create(:user)
+      create(:saved_scenario_user, saved_scenario:, user: collaborator,
+        role_id: User::Roles.index_of(:scenario_collaborator))
+      sign_in collaborator
+      get :index, params: { saved_scenario_id: saved_scenario.id }
+    end
+
+    it 'offers to edit a version description' do
+      expect(response.body).to include('toggle-form#showEdit')
+    end
+
+    it 'does not offer to restore an earlier version' do
+      expect(response.body).not_to include('toggle-form#showRestore')
     end
   end
 

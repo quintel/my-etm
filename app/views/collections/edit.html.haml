@@ -14,7 +14,7 @@
           form: f,                                                          |
           path: saved_scenario_path(scenario),                              |
           saved_scenario: scenario,                                         |
-          access: !scenario.private? || scenario.viewer?(current_user)))    |
+          access: can?(:read, scenario)))                                    |
       - @scenarios.each do |scenario|
         - if (!@collection.saved_scenarios.include?(scenario))
           = render(Collections::SortableSavedScenario::Component.new(       |
@@ -22,7 +22,7 @@
             form: f,                                                        |
             path: saved_scenario_path(scenario),                            |
             saved_scenario: scenario,                                       |
-            access: !scenario.private? || scenario.viewer?(current_user)))  |
+            access: can?(:read, scenario)))                                  |
 
   .mt-5.text-sm.text-gray-400.mb-2{ data: { collections_target: 'listPickerLabel' }}= t('collections.edit.picker')
   .mt-5.flex.flex-wrap{ data: { collections_target: 'listPicker' } }
