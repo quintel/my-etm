@@ -35,7 +35,7 @@ module Api
       def create
         result = SavedScenario::Create.call(
           engine_client(scenario: nil, version: active_version),
-          saved_scenario_params,
+          saved_scenario_params.merge(version: active_version.tag),
           current_user
         )
 
@@ -114,7 +114,7 @@ module Api
       end
 
       def active_version
-        Version.find_by(tag: saved_scenario_params[:version]) || Version.default
+        requested_version(saved_scenario_params[:version])
       end
     end
   end
