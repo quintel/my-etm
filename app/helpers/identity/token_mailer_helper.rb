@@ -12,7 +12,7 @@ module Identity
       permissions
         .select { |_, scope| token.scopes.include?(scope) }
         .map { |permission, _| "- #{permission}" }
-        .join("</br>")
+        .join("<br>")
     end
   end
 end
