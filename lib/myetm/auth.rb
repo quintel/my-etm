@@ -152,24 +152,31 @@ module MyEtm
     # Otherwise the configured app scopes are used
     #
     # Calls acting on a SavedScenario pass it as scenario, so their tokens carry a grant on its
-    # Sessions. Calls acting on no SavedScenario pass nil explicitly.
+    # Sessions, or several as an array. Calls acting on no SavedScenario pass nil explicitly.
     def engine_client(user, version = Version.default, scenario:, scopes: [])
       engine = OAuthApplication.find_by(uri: version.engine_url)
       client_for(user, engine, scopes: scopes, grant: scenario_grant(user, scenario))
     end
 
-    # Grants every Session the scenario holds when the client is built or when a request is sent,
-    # on the scenario's own Version
-    def scenario_grant(user, scenario)
-      return unless scenario
+    # Grants every Session each scenario holds when the client is built or when a request is sent,
+    # on the scenario's own Version. Takes one scenario or several.
+    def scenario_grant(user, scenarios)
+      scenarios = Array(scenarios)
+      return if scenarios.empty?
 
-      held = scenario.all_scenario_ids
+      held = scenarios.map(&:all_scenario_ids)
 
       lambda do
-        level = scenario.access_level_for(user)
-        level && (held | scenario.all_scenario_ids).map do |session_id|
-          ScenarioAccess::Entry.new(tag: scenario.version.tag, session_id:, level:)
-        end
+        scenarios.zip(held).flat_map { |scenario, ids| session_entries(user, scenario, ids) }.presence
+      end
+    end
+
+    def session_entries(user, scenario, held_ids)
+      level = scenario.access_level_for(user)
+      return [] unless level
+
+      (held_ids | scenario.all_scenario_ids).map do |session_id|
+        ScenarioAccess::Entry.new(tag: scenario.version.tag, session_id:, level:)
       end
     end
 

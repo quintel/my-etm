@@ -213,5 +213,19 @@ RSpec.describe MyEtm::Auth do
 
       expect(grant.call.map(&:session_id)).to contain_exactly(1, 2, 3, 4)
     end
+
+    it 'grants on every scenario it is given, at the level held on each' do
+      other = create(:saved_scenario, user:, scenario_id: 7)
+      create(:saved_scenario_user, saved_scenario:, user:, role_id: User::Roles.index_of(:scenario_viewer))
+
+      expect(described_class.scenario_grant(user, [ saved_scenario, other ]).call.map(&:to_a))
+        .to contain_exactly([ 'latest', 3, 'read' ], [ 'latest', 2, 'read' ], [ 'latest', 1, 'read' ], [ 'latest', 7, 'write' ])
+    end
+
+    it 'grants only on the scenarios the user holds a role on' do
+      other = create(:saved_scenario, user:, scenario_id: 7)
+
+      expect(described_class.scenario_grant(user, [ saved_scenario, other ]).call.map(&:session_id)).to eq([ 7 ])
+    end
   end
 end
