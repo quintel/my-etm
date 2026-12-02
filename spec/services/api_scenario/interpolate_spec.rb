@@ -8,18 +8,18 @@ describe ApiScenario::Interpolate, type: :service do
 
   it "creates a Session interpolated for the end year" do
     allow(client).to receive(:post)
-      .with(path, end_year: 2030, keep_compatible: false)
+      .with(path, { end_year: 2030 })
       .and_return(ServicesHelper::StubResponse.new(true, { "id" => 2 }))
 
     expect(described_class.call(client, 1, 2030).value!).to eq("id" => 2)
   end
 
-  it "tells ETEngine to protect the Session when asked" do
+  it "interpolates from a start Session when given one" do
     allow(client).to receive(:post)
-      .with(path, end_year: 2030, keep_compatible: true)
+      .with(path, { end_year: 2030, start_scenario_id: 3 })
       .and_return(ServicesHelper::StubResponse.new(true, { "id" => 2 }))
 
-    expect(described_class.call(client, 1, 2030, keep_compatible: true)).to be_success
+    expect(described_class.call(client, 1, 2030, start_scenario_id: 3)).to be_success
   end
 
   it "names the end year when ETEngine refuses" do

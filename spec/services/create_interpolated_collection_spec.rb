@@ -13,13 +13,13 @@ describe CreateInterpolatedCollection, type: :service do
 
   def stub_successful_interpolation(year, id)
     allow(ApiScenario::Interpolate).to receive(:call)
-      .with(anything, scenario.scenario_id, year, keep_compatible: true)
+      .with(anything, scenario.scenario_id, year)
       .and_return(Dry::Monads::Success('id' => id))
   end
 
   def stub_failed_interpolation(year, errors)
     allow(ApiScenario::Interpolate).to receive(:call)
-      .with(anything, scenario.scenario_id, year, keep_compatible: true)
+      .with(anything, scenario.scenario_id, year)
       .and_return(Dry::Monads::Failure(end_year: errors))
   end
 

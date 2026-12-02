@@ -286,7 +286,7 @@ RSpec.describe "Api::V4::SavedScenarios", type: :request, api: true do
         create_scenario(title: "Copy", source: source.id)
 
         expect(response).to have_http_status(:created)
-        expect(MyEtm::Auth).to have_received(:engine_client).with(owner, source.version, scenario: source, scopes: anything)
+        expect(MyEtm::Auth).to have_received(:engine_client).with(owner, source.version, scenario: [ source ], scopes: anything)
         expect(ApiScenario::Create).to have_received(:call)
           .with(engine, { scenario_id: 456, private: true })
         expect(created).to have_attributes(scenario_id: 789, private: true, area_code: "nl2023")
@@ -328,8 +328,97 @@ RSpec.describe "Api::V4::SavedScenarios", type: :request, api: true do
       it "interpolates the source when the end year differs" do
         create_scenario(title: "Earlier", source: source.id, end_year: 2040)
 
-        expect(ApiScenario::Interpolate).to have_received(:call).with(engine, 456, 2040)
+        expect(ApiScenario::Interpolate).to have_received(:call).with(engine, 456, 2040, start_scenario_id: nil)
         expect(ApiScenario::Create).not_to have_received(:call)
+      end
+
+      describe "with a start" do
+        let(:start) { create(:saved_scenario, user: owner, private: true, scenario_id: 321, end_year: 2030, area_code: "nl2023") }
+
+        it "interpolates between the start's current Session and the source, with a grant on both" do
+          create_scenario(title: "Between", source: source.id, start: start.id, end_year: 2040)
+
+          expect(response).to have_http_status(:created)
+          expect(ApiScenario::Interpolate).to have_received(:call).with(engine, 456, 2040, start_scenario_id: 321)
+          expect(MyEtm::Auth).to have_received(:engine_client)
+            .with(owner, source.version, scenario: [ source, start ], scopes: anything)
+        end
+
+        it "makes the Scenario private when the start is, though the source is public" do
+          source.update!(private: false)
+
+          create_scenario(title: "Between", source: source.id, start: start.id, end_year: 2040)
+
+          expect(created.private).to be(true)
+        end
+
+        it "refuses a start on another Version, whose Session IDs the source's engine does not know" do
+          start.update!(version: other_version)
+
+          create_scenario(title: "Between", source: source.id, start: start.id, end_year: 2040)
+
+          expect(response.parsed_body["errors"].sole).to include(
+            "code" => "validation_failed", "source" => { "pointer" => "/saved_scenario/start" }
+          )
+          expect(ApiScenario::Interpolate).not_to have_received(:call)
+        end
+
+        it "answers 404 for a private start the caller cannot read" do
+          hidden = create(:saved_scenario, user: create(:user), private: true, end_year: 2030)
+
+          create_scenario(title: "Between", source: source.id, start: hidden.id, end_year: 2040)
+
+          expect(response).to have_http_status(:not_found)
+          expect(ApiScenario::Interpolate).not_to have_received(:call)
+        end
+
+        it "refuses a viewer of a private start, as it refuses one of a private source" do
+          caller = viewer_of(start)
+          create(:saved_scenario_user, saved_scenario: source, user: caller, role_id: User::Roles.index_of(:scenario_collaborator))
+
+          create_scenario(caller, title: "Between", source: source.id, start: start.id, end_year: 2040)
+
+          expect(response).to have_http_status(:forbidden)
+          expect(ApiScenario::Interpolate).not_to have_received(:call)
+        end
+
+        it "answers 409 for a discarded start, before calling ETEngine" do
+          start.discard
+
+          create_scenario(title: "Between", source: source.id, start: start.id, end_year: 2040)
+
+          expect(response).to have_http_status(:conflict)
+          expect(ApiScenario::Interpolate).not_to have_received(:call)
+        end
+
+        it "refuses a start without a source" do
+          create_scenario(title: "Between", start: start.id, area_code: "nl2023", end_year: 2040)
+
+          expect(response.parsed_body["errors"]).to include(a_hash_including(
+            "detail" => "cannot be given without a source", "source" => { "pointer" => "/saved_scenario/start" }
+          ))
+        end
+
+        it "refuses a start when the end year does not differ from the source's" do
+          [ {}, { end_year: 2050 } ].each do |end_year|
+            create_scenario(title: "Between", source: source.id, start: start.id, **end_year)
+
+            expect(response.parsed_body["errors"].sole).to include(
+              "code" => "validation_failed", "source" => { "pointer" => "/saved_scenario/start" }
+            )
+          end
+          expect(ApiScenario::Interpolate).not_to have_received(:call)
+        end
+
+        it "returns ETEngine's refusal of the start as a validation error" do
+          allow(ApiScenario::Interpolate).to receive(:call)
+            .and_return(Dry::Monads::Failure(end_year: [ "must be posterior to the start scenario end year" ]))
+
+          create_scenario(title: "Between", source: source.id, start: start.id, end_year: 2040)
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body["errors"].sole).to include("code" => "validation_failed")
+        end
       end
 
       it "refuses a viewer interpolating a private source, which ETEngine allows only for writers" do

@@ -139,12 +139,7 @@ class CreateInterpolatedCollection
       @years.each_with_object({}) do |year, results|
         next if any_errors
 
-        res = ApiScenario::Interpolate.call(
-          @http_client,
-          @saved_scenario.scenario_id,
-          year,
-          keep_compatible: true
-        )
+        res = ApiScenario::Interpolate.call(@http_client, @saved_scenario.scenario_id, year)
 
         any_errors = res.failure?
 

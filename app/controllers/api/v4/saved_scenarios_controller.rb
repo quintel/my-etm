@@ -44,10 +44,11 @@ module Api
         return if attributes.nil?
 
         source = readable_source(attributes)
-        reject_discarded_scenario(source) if source
-        return if performed?
+        start = interpolation_start(attributes)
+        discarded = [ source, start ].compact.find(&:discarded?)
+        return reject_discarded_scenario(discarded) if discarded
 
-        render_write(create_saved_scenario(attributes, source), with: SavedScenarioSerialiser, status: :created)
+        render_write(create_saved_scenario(attributes, source, start), with: SavedScenarioSerialiser, status: :created)
       end
 
       # PUT/PATCH /api/v4/saved_scenarios/:id
@@ -91,20 +92,24 @@ module Api
       end
 
       def create_params
-        resource_params(:scenario_id, :source, :title, :version, :description, :area_code, :end_year, :private)
+        resource_params(
+          :scenario_id, :source, :start, :title, :version, :description, :area_code, :end_year, :private
+        )
       end
 
-      def create_saved_scenario(attributes, source)
+      def create_saved_scenario(attributes, source, start)
         return SavedScenario::Create.call(nil, attributes, current_user) if attributes[:scenario_id]
 
         SavedScenario::CreateWithNewSession.call(
-          session_client(attributes, source), current_user, attributes, source:
+          session_client(attributes, source, start), current_user, attributes, source:, start:
         )
       end
 
       # A copy lives on its source's Version, a fresh Session lives on the requested one
-      def session_client(attributes, source)
-        engine_client(scenario: source, version: source&.version || Version.find_by!(tag: attributes[:version]))
+      def session_client(attributes, source, start)
+        version = source&.version || Version.find_by!(tag: attributes[:version])
+
+        engine_client(scenario: [ source, start ].compact.presence, version:)
       end
 
       def readable_source(attributes)
@@ -113,6 +118,13 @@ module Api
         SavedScenario.find(attributes[:source]).tap do |source|
           authorize!(source.interpolates_to?(attributes[:end_year]) ? :interpolate : :read, source)
         end
+      end
+
+      # The engine reads the start's inputs as it does the source's, so it asks the same access
+      def interpolation_start(attributes)
+        return unless attributes[:start]
+
+        SavedScenario.find(attributes[:start]).tap { |start| authorize!(:interpolate, start) }
       end
 
       def update_params
