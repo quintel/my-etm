@@ -104,7 +104,7 @@ Rails.application.routes.draw do
           put :restore
         end
 
-        resources :snapshots, only: %i[create]
+        resources :snapshots, only: %i[index create]
 
         resources :users, only: %i[index create], controller: 'saved_scenario_users' do
           collection do
