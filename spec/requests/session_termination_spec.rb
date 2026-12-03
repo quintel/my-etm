@@ -54,7 +54,7 @@ RSpec.describe 'Ending shared browser sessions', type: :request do
         params: { user: { current_password: '_wrong_', password: 'new-password' } },
         headers: session_cookies(here)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(elsewhere.reload.revoked?).to be(false)
       expect(here.reload.revoked?).to be(false)
     end
