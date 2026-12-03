@@ -9,6 +9,7 @@
 # end_year          - The end year of the new Session.
 # start_scenario_id - Optionally, a Session with an earlier end year to interpolate from, rather than
 #                     the area's start year.
+# private           - Optionally, whether the new Session is private, rather than following the source.
 #
 # Returns a Dry::Monads::Result with the new Session's JSON. A refusal carries ETEngine's errors
 # under end_year, as they are all about the year, and any other failure an [:upstream, messages] pair.
@@ -21,9 +22,10 @@ class ApiScenario::Interpolate
   param :scenario_id
   param :end_year
   option :start_scenario_id, optional: true
+  option :private, optional: true
 
   def call
-    Success(http_client.post("/api/v3/scenarios/#{scenario_id}/interpolate", { end_year:, start_scenario_id: }.compact).body)
+    Success(http_client.post("/api/v3/scenarios/#{scenario_id}/interpolate", { end_year:, start_scenario_id:, private: }.compact).body)
   rescue Faraday::UnprocessableEntityError => e
     Failure(end_year: Array(e.response[:body]["errors"]))
   rescue Faraday::Error => e
