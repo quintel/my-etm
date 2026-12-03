@@ -186,3 +186,17 @@ RSpec.shared_examples('a caller-scoped collection endpoint') do
     expect(response).to have_http_status(:unauthorized)
   end
 end
+
+RSpec.shared_examples('an anonymous collection endpoint') do
+  it 'answers a signed-out caller' do
+    get(path, as: :json)
+
+    expect(response).to have_http_status(:ok)
+  end
+
+  it 'answers a caller holding only the public scope' do
+    get(path, headers: v4_bearer(create(:user), :public), as: :json)
+
+    expect(response).to have_http_status(:ok)
+  end
+end

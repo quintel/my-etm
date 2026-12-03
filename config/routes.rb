@@ -91,6 +91,10 @@ Rails.application.routes.draw do
       match "relay/verdict", to: "relay#verdict", via: :all
       match "relay/refusal", to: "relay#refusal", via: :all
 
+      resources :featured_scenarios, only: %i[index]
+      resources :versions, only: %i[index]
+      resources :announcements, only: %i[index]
+
       resources :collections, only: %i[index show create update destroy] do
         member do
           put :discard
