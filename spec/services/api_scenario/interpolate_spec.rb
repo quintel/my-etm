@@ -22,6 +22,14 @@ describe ApiScenario::Interpolate, type: :service do
     expect(described_class.call(client, 1, 2030, start_scenario_id: 3)).to be_success
   end
 
+  it "sets the new Session's privacy when given one" do
+    allow(client).to receive(:post)
+      .with(path, { end_year: 2030, private: false })
+      .and_return(ServicesHelper::StubResponse.new(true, { "id" => 2 }))
+
+    expect(described_class.call(client, 1, 2030, private: false)).to be_success
+  end
+
   it "names the end year when ETEngine refuses" do
     allow(client).to receive(:post).and_raise(stub_faraday_422([ "must be prior to the original scenario end year" ]))
 

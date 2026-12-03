@@ -328,7 +328,7 @@ RSpec.describe "Api::V4::SavedScenarios", type: :request, api: true do
       it "interpolates the source when the end year differs" do
         create_scenario(title: "Earlier", source: source.id, end_year: 2040)
 
-        expect(ApiScenario::Interpolate).to have_received(:call).with(engine, 456, 2040, start_scenario_id: nil)
+        expect(ApiScenario::Interpolate).to have_received(:call).with(engine, 456, 2040, start_scenario_id: nil, private: true)
         expect(ApiScenario::Create).not_to have_received(:call)
       end
 
@@ -339,17 +339,19 @@ RSpec.describe "Api::V4::SavedScenarios", type: :request, api: true do
           create_scenario(title: "Between", source: source.id, start: start.id, end_year: 2040)
 
           expect(response).to have_http_status(:created)
-          expect(ApiScenario::Interpolate).to have_received(:call).with(engine, 456, 2040, start_scenario_id: 321)
+          expect(ApiScenario::Interpolate).to have_received(:call).with(engine, 456, 2040, start_scenario_id: 321, private: true)
           expect(MyEtm::Auth).to have_received(:engine_client)
             .with(owner, source.version, scenario: [ source, start ], scopes: anything)
         end
 
-        it "makes the Scenario private when the start is, though the source is public" do
+        it "makes the Scenario private in ETEngine too when the start is, though the source is public" do
           source.update!(private: false)
 
           create_scenario(title: "Between", source: source.id, start: start.id, end_year: 2040)
 
           expect(created.private).to be(true)
+          expect(ApiScenario::Interpolate).to have_received(:call)
+            .with(engine, 456, 2040, start_scenario_id: 321, private: true)
         end
 
         it "refuses a start on another Version, whose Session IDs the source's engine does not know" do

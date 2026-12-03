@@ -50,11 +50,11 @@ class SavedScenario::CreateWithNewSession
     Failure(start: [ "must be on the source's version, #{source.version.tag}" ])
   end
 
-  # ETEngine's interpolation takes no privacy, so the saved scenario's callbacks set it there
   def create_session
     if interpolating?
       ApiScenario::Interpolate.call(
-        http_client, source.scenario_id, attributes[:end_year], start_scenario_id: start&.scenario_id
+        http_client, source.scenario_id, attributes[:end_year],
+        start_scenario_id: start&.scenario_id, private: private?
       )
     else
       ApiScenario::Create.call(http_client, session_attributes.merge(private: private?))
