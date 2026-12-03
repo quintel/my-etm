@@ -1,6 +1,8 @@
 
 module Admin
   class FeaturedScenarioUsersController < ApplicationController
+    include AdminController
+
     before_action :set_featured_scenario_user, only: [ :update, :edit ]
 
     def index
