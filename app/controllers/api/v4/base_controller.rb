@@ -172,7 +172,7 @@ module Api
       # One page of a collection, read from the `page` and `limit` members. Returns the page and the
       # records on it.
       def paginated(scope)
-        pagy(scope, limit: PAGE_LIMIT, client_max_limit: PAGE_MAX_LIMIT)
+        pagy(scope, limit: PAGE_LIMIT, client_limit: PAGE_MAX_LIMIT)
       end
 
       # What an index says about the page it answered with, so a caller knows there is more.
