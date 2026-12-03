@@ -351,7 +351,7 @@ RSpec.describe 'API::SavedScenarios', :api, type: :request do
 
       it 'returns unprocessable entity' do
         request
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       it 'renders an error on the scenario ID' do
@@ -513,7 +513,7 @@ RSpec.describe 'API::SavedScenarios', :api, type: :request do
 
       it 'returns unprocessable entity' do
         request
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       it 'renders an error on the scenario ID' do
