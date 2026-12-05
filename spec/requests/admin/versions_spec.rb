@@ -98,7 +98,7 @@ RSpec.describe '/admin/versions', type: :request do
       sign_in(admin)
       post '/admin/versions', params: { version: { tag: 'stable.03', hidden: '1' } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 
