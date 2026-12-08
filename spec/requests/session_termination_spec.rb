@@ -130,6 +130,15 @@ RSpec.describe 'Ending shared browser sessions', type: :request do
       expect(here.reload.revoked?).to be(true)
       expect(elsewhere.reload.revoked?).to be(true)
     end
+
+    it 'revokes the tokens of scripts and apps too' do
+      pat = CreatePersonalAccessToken.call(user:, params: { name: 'pipeline', permissions: :read }).value!
+      app_token = create(:access_token, resource_owner_id: user.id, application: create(:oauth_application))
+      delete_account
+
+      expect(pat.oauth_access_token.reload.revoked?).to be(true)
+      expect(app_token.reload.revoked?).to be(true)
+    end
   end
 
   describe 'a soft-deleted account' do

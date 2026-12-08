@@ -35,6 +35,9 @@ module Users
       clear_jwt_session_cookies
       Devise.sign_out_all_scopes ? sign_out : sign_out(resource_name)
 
+      # Tokens for scripts and apps stop working now, not when the hard delete runs
+      resource.access_tokens.where(revoked_at: nil).find_each(&:revoke)
+
       Identity::DestroyUserJob.perform_later(@user.id)
 
       redirect_to(
