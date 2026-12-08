@@ -49,8 +49,8 @@ module Api
         return @current_user if defined?(@current_user)
 
         @current_user =
-          if doorkeeper_token
-            User.find(doorkeeper_token.resource_owner_id)
+          if doorkeeper_token&.accessible?
+            User.not_deleted.find_by(id: doorkeeper_token.resource_owner_id)
           elsif session_token_claims
             User.not_deleted.find_by(id: session_token_claims["sub"])
           end
@@ -72,6 +72,9 @@ module Api
       # straight from this claims hash.
       def session_token_claims
         return @session_token_claims if defined?(@session_token_claims)
+
+        # A stored token is judged by its record, which knows whether it was revoked
+        return @session_token_claims = nil if doorkeeper_token
 
         # request.cookies, not the cookies helper: ActionController::API has no cookie jar.
         token = request.authorization.to_s[/\ABearer (.+)\z/, 1] ||
@@ -104,7 +107,8 @@ module Api
       end
 
       def track_token_use
-        if response.status == 200 && doorkeeper_token && doorkeeper_token.application_id.nil?
+        if response.status == 200 && doorkeeper_token&.accessible? &&
+            doorkeeper_token.application_id.nil?
           TrackPersonalAccessTokenUse.perform_later(doorkeeper_token.id, Time.now.utc)
         end
       end
