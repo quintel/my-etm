@@ -19,7 +19,7 @@ class SavedScenario < ApplicationRecord
   FILTER_PARAMS = [ :search, :version, :featured, area_codes: [], end_years: [] ].freeze
 
   # Area codes to be treated the same for Filterable
-  AREA_DUPS = %w[nl nl2019 nl2023].freeze
+  AREA_DUPS = %w[nl2019 nl2023].freeze
 
   has_one :featured_scenario, dependent: :destroy
   has_many :saved_scenario_users, dependent: :destroy
