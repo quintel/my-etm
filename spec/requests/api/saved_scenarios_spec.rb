@@ -85,6 +85,57 @@ RSpec.describe 'API::SavedScenarios', :api, type: :request do
       end
     end
 
+    # A token that no longer works counts as no token
+    context 'with a token that no longer works' do
+      before { create(:saved_scenario, user: user, private: true) }
+
+      def list_scenarios(headers, params = {})
+        get('/api/v1/saved_scenarios', params:, as: :json, headers:)
+        response.parsed_body
+      end
+
+      def stored_token(headers)
+        Doorkeeper::AccessToken.by_token(headers['Authorization'].delete_prefix('Bearer '))
+      end
+
+      it 'lists nothing for a revoked access token' do
+        headers = access_token_header(user, :read)
+        stored_token(headers).revoke
+
+        expect(list_scenarios(headers)).to be_empty
+      end
+
+      it 'lists only public scenarios for a revoked access token, with scope=all' do
+        public_ss = create(:saved_scenario, private: false)
+        headers = access_token_header(user, :read)
+        stored_token(headers).revoke
+
+        expect(list_scenarios(headers, scope: 'all').pluck('id')).to contain_exactly(public_ss.id)
+      end
+
+      it 'lists nothing for an expired access token' do
+        headers = access_token_header(user, :read)
+        stored_token(headers).update!(created_at: 2.hours.ago)
+
+        expect(list_scenarios(headers)).to be_empty
+      end
+
+      it 'lists nothing for the token of a deleted user' do
+        headers = access_token_header(user, :read)
+        user.update!(deleted_at: Time.current)
+
+        expect(list_scenarios(headers)).to be_empty
+      end
+
+      # Its JWT still verifies, so the stored record has to decide
+      it 'lists nothing for a revoked session token' do
+        headers = shared_session_token_header(user)
+        stored_token(headers).revoke
+
+        expect(list_scenarios(headers)).to be_empty
+      end
+    end
+
     context 'with an access token with the correct scope, but the user does not exist' do
       let(:request) do
         get '/api/v1/saved_scenarios',
