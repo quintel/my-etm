@@ -20,7 +20,7 @@ describe SavedScenario::Create, type: :service do
     let(:result) { described_class.call(client, params, user) }
 
     context 'when given valid params' do
-      let(:params) { { scenario_id: 1, area_code: :nl2016, end_year: 2050, title: 'Hey' } }
+      let(:params) { { scenario_id: 1, area_code: :nl2023, end_year: 2050, title: 'Hey' } }
 
       it 'returns a Dry::Monads::Result' do
         expect(result).to be_a(Dry::Monads::Result)
@@ -90,7 +90,7 @@ describe SavedScenario::Create, type: :service do
     end
 
     context 'when given area_code and end_year' do
-      let(:params) { { scenario_id: 1, area_code: 'nl2016', end_year: 2050, title: 'Hey' } }
+      let(:params) { { scenario_id: 1, area_code: 'nl2023', end_year: 2050, title: 'Hey' } }
 
       before { allow(client).to receive(:get) }
 
@@ -102,7 +102,7 @@ describe SavedScenario::Create, type: :service do
     end
 
     context 'when ETEngine fails to bind the Session' do
-      let(:params) { { scenario_id: 1, area_code: :nl2016, end_year: 2050, title: 'Hey' } }
+      let(:params) { { scenario_id: 1, area_code: :nl2023, end_year: 2050, title: 'Hey' } }
 
       before { allow(ApiScenario::SetBound).to receive(:call).and_return(Dry::Monads::Failure([ :upstream, [ 'Engine down' ] ])) }
 
