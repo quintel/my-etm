@@ -49,9 +49,10 @@ module Api
       @user&.admin?
     end
 
-    # Everyone can read public saved scenarios.
+    # Everyone can read public saved scenarios, featured scenarios, versions and announcements.
     def allow_public_read
       can :read, SavedScenario, private: false
+      can :read, [ FeaturedScenario, Version, Announcement ]
     end
 
     # Allow reading saved scenarios and collections if the token has the read scope.

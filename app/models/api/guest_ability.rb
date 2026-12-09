@@ -8,6 +8,7 @@ module Api
     def initialize
       can :read,   SavedScenario, private: false
       can :read,   Collection, id: public_collection_ids
+      can :read,   [ FeaturedScenario, Version, Announcement ]
     end
 
     private
