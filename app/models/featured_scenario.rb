@@ -86,6 +86,8 @@ class FeaturedScenario < ApplicationRecord
     (locale == :nl ? description_nl : description_en) || saved_scenario.description
   end
 
+  # Can be retired once v1 is retired along with other as_json methods in models as v4 explicitly uses
+  # serializers for JSON output.
   def as_json(options = {})
     super.merge(
       version: version.tag,
