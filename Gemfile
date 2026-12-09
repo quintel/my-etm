@@ -31,6 +31,7 @@ gem 'rake'
 
 gem "stackprof"
 gem "sentry-ruby"
+gem "sentry-rails"
 
 # Auth
 gem 'cancancan', '~> 3.7'
