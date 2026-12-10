@@ -37,7 +37,8 @@ namespace :stable_move do
   end
 
   desc "Prints what moves to a stable version, and writes it to DIR/plan.json once confirmed. Reads " \
-       "only. Takes the datasets and saved scenarios that move from DIR/selection.yml. " \
+       "only. Takes the datasets and saved scenarios that move from DIR/selection.yml. First asks " \
+       "before leaving behind the collections that hold saved scenarios that move and ones that stay. " \
        "Usage: rails 'stable_move:plan[2027]'"
   task :plan, %i[version] => :environment do |_, args|
     tag = args[:version]
@@ -48,8 +49,19 @@ namespace :stable_move do
 
     selection = StableMove::Selection.load(stable_dir.call.join("selection.yml"))
     plan = StableMove::Plan.call(target, **selection)
+    version, from = plan.values_at("version", "from_version")
 
-    confirm.call(StableMove::Plan.summary(plan), "Is this the selection for #{plan['version']}?")
+    if (mixed = plan["skipped"]["collections"]).any?
+      confirm.call([
+        "Collections holding saved scenarios that move and ones that stay: #{mixed.size}",
+        *mixed.map { |entry| "   - #{entry['id']}, staying: #{entry['staying'].join(', ')}" },
+        "",
+        "They stay on #{from}. Their saved scenarios that move to #{version} stay in them,",
+        "so they hold saved scenarios of two versions."
+      ], "Leave these collections on #{from}?")
+    end
+
+    confirm.call(StableMove::Plan.summary(plan), "Is this the selection for #{version}?")
 
     path = stable_dir.call.join("plan.json")
     path.write(JSON.generate(plan))

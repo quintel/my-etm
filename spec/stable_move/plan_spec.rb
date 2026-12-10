@@ -56,11 +56,20 @@ describe StableMove::Plan do
     ))
   end
 
-  it "refuses while a collection holds saved scenarios that move and ones that stay" do
+  it "leaves a collection holding saved scenarios that move and ones that stay, and lists it" do
     collection = collection_with(moving, staying)
 
-    expect { plan }
-      .to raise_error(StableMove::Error, /Collections holding both: 1\n   - #{collection.id}, staying: #{staying.id}\n/)
+    expect(plan).to include(
+      "collections" => [],
+      "skipped" => a_hash_including("collections" => [ { "id" => collection.id, "staying" => [ staying.id ] } ])
+    )
+  end
+
+  it "summarises the collections it leaves" do
+    collection_with(moving, staying)
+
+    expect(described_class.summary(JSON.parse(JSON.generate(plan))))
+      .to include("Collections that stay on latest, holding saved scenarios that move: 1")
   end
 
   it "summarises the selection with a line for every dataset, also one that matches nothing" do

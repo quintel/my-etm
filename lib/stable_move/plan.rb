@@ -10,8 +10,8 @@
 # - every collection in one of the datasets without saved scenarios. These hold scenarios
 #   interpolated from a saved scenario that nothing records any more.
 #
-# Refuses while a collection holds saved scenarios that move and ones that stay, and lists them: a
-# collection and its saved scenarios must share a version, so they are handled by hand first.
+# A collection holding saved scenarios that move and ones that stay doesn't move, and is listed as
+# skipped. Its saved scenarios that move stay in it, so it then holds saved scenarios of two versions.
 #
 # Refuses unless the target version is hidden: the move replaces every scenario in that version's
 # engine and deletes the records on it that aren't in the plan.
@@ -37,7 +37,6 @@ class StableMove::Plan
     raise StableMove::Error, "#{target.tag} is shown: a move only runs while it is hidden" unless target.hidden
 
     check_earlier_move!
-    check_collections!
 
     {
       "version" => target.tag,
@@ -47,7 +46,7 @@ class StableMove::Plan
       "handpicked" => handpicked,
       "saved_scenarios" => saved_scenarios.map { |saved| saved_scenario_entry(saved) },
       "collections" => collections.map { |collection| collection_entry(collection) },
-      "skipped" => { "handpicked" => skipped_handpicked },
+      "skipped" => { "handpicked" => skipped_handpicked, "collections" => skipped_collections },
       "engine" => engine
     }
   end
@@ -78,6 +77,8 @@ class StableMove::Plan
       "   - #{kinds.fetch('saved_scenarios', 0)} holding saved scenarios that move",
       "   - #{kinds.fetch('direct_only', 0)} holding engine sessions only",
       "   - #{paths} #{'transition path'.pluralize(paths)}",
+      "",
+      "Collections that stay on #{from}, holding saved scenarios that move: #{plan['skipped']['collections'].size}",
       "",
       "Engine sessions to copy (history included): #{plan.dig('engine', 'scenario_ids').size}",
       "",
@@ -153,23 +154,12 @@ class StableMove::Plan
     ].join("\n")
   end
 
-  def check_collections!
-    mixed = candidate_collections.filter_map do |collection|
+  # The collections holding saved scenarios that move and ones that stay, with the ones that stay.
+  def skipped_collections
+    candidate_collections.filter_map do |collection|
       staying = staying_ids(collection)
-      "   - #{collection.id}, staying: #{staying.join(', ')}" if staying.any?
+      { "id" => collection.id, "staying" => staying } if staying.any?
     end
-
-    return if mixed.empty?
-
-    raise StableMove::Error, [
-      "collections hold saved scenarios that move and ones that stay.",
-      "A collection and its saved scenarios must share a version.",
-      "",
-      "Collections holding both: #{mixed.size}",
-      *mixed,
-      "",
-      "Handle them first, then plan again."
-    ].join("\n")
   end
 
   def staying_ids(collection)

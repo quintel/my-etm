@@ -144,8 +144,9 @@ describe StableMove::Commit do
       create(:collection_saved_scenario, collection:, saved_scenario: create(:saved_scenario, user:, area_code: "nl2019"))
     end
 
-    it "refuses to run" do
-      expect { described_class.call(plan, export:, log:) }.to raise_error(StableMove::Error, /move and ones that stay/)
+    it "refuses to run and lists it" do
+      expect { described_class.call(plan, export:, log:) }
+        .to raise_error(StableMove::Error, /Collections changed: 1\n   - #{collection.id}\n/)
     end
   end
 
