@@ -73,6 +73,30 @@ RSpec.describe 'Sign-in return_to', type: :request do
     expect(response).to redirect_to("#{model_url}/scenarios/123")
   end
 
+  it 'sends a signed-in user to the other app without showing the form' do
+    cookies[JwtSessionCookies::SESSION_COOKIE] = session_token
+
+    get '/identity/sign_in', params: { return_to: "#{model_url}/scenarios/123" }
+
+    expect(response).to redirect_to("#{model_url}/scenarios/123")
+  end
+
+  # The engine sends visitors without an access cookie here; the 7-day refresh cookie can still be
+  # valid, because only MyETM ever sees it.
+  it 'sends a user whose access cookie lapsed to the other app without showing the form' do
+    cookies[JwtSessionCookies::REFRESH_COOKIE] =
+      user.access_tokens.create!(
+        expires_in: JwtSessionCookies::ACCESS_TTL,
+        scopes: JwtSessionCookies::SESSION_SCOPES,
+        use_refresh_token: true
+      ).refresh_token
+
+    get '/identity/sign_in', params: { return_to: "#{Version.default.engine_url}/inspect/1" }
+
+    expect(response).to redirect_to("#{Version.default.engine_url}/inspect/1")
+    expect(response.cookies['etm_session']).to be_present
+  end
+
   # Devise's stock guard reads Warden, which is deliberately not persisted (the access cookie is the
   # session of record). Without the override in SessionsController#require_no_authentication, a
   # signed-in visitor hitting the form and a signed-out one being bounced to it can ping-pong.
