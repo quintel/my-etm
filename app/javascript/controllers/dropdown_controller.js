@@ -23,7 +23,7 @@ export default class extends TransitionController {
     this.focusTrap.activate();
     window.addEventListener("keyup", this.closeWithKeyboard);
 
-    if (this.chevronTarget) {
+    if (this.hasChevronTarget) {
       this.chevronTarget.classList.add('rotate-180');
     }
   }
@@ -33,7 +33,7 @@ export default class extends TransitionController {
     this.focusTrap.deactivate();
     window.removeEventListener("keyup", this.closeWithKeyboard);
 
-    if (this.chevronTarget) {
+    if (this.hasChevronTarget) {
       this.chevronTarget.classList.remove('rotate-180');
     }
   }

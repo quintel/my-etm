@@ -336,3 +336,24 @@ en:
         Your saved scenarios and profile have a new look. You can still do
         everything you were used to with your collections and saved scenarios.
         All account options are still available. Are you ready for the big reveal?
+  top_bar:
+    help: Help
+    apps: Apps
+    language: Language
+    about: About
+    documentation: Documentation
+    releases: Releases
+    contact: Contact
+    about_etm: About the ETM
+    collaborate: Collaborate
+    my_scenarios: My Scenarios
+    my_scenarios_description: Your saved scenarios and collections
+    single_scenario: Standard
+    single_scenario_description: Explore a single scenario
+    collections: Collections
+    collections_description: Compare scenarios and transition paths
+    pyetm_description: Work with the ETM from Python
+    api_description: Connect your own tools to the ETM
+    dataset_manager_description: Explore the source data
+    account_settings: Account settings
+    sign_out: Sign out

@@ -14,5 +14,6 @@
 /*
  *= require_self
  *= require actiontext
+ *= require top_bar
  *= require application.tailwind
 */

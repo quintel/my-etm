@@ -1,0 +1,10 @@
+-# A top bar dropdown using the existing Stimulus dropdown controller.
+-# Locals: id, label, panel_class, trigger (HTML for the button content), block content for the panel.
+.top-menu{ data: { controller: 'dropdown', 'transition-target': 'content' } }
+  %button.top-trigger{ id: id, class: local_assigns[:trigger_class], type: 'button', title: local_assigns[:title], data: { action: 'click->dropdown#toggle' }, aria: { label: label, haspopup: 'menu' } }
+    = trigger
+  .top-panel.hidden{ class: panel_class, role: 'menu', tabindex: '-1', 'aria-labelledby': id,
+    data: { 'dropdown-target': 'content',
+      'transition-enter-active': 'transition ease-out duration-100', 'transition-enter-from': 'transform opacity-0 scale-95', 'transition-enter-to': 'transform opacity-100 scale-100',
+      'transition-leave-active': 'transition ease-in duration-75', 'transition-leave-from': 'transform opacity-100 scale-100', 'transition-leave-to': 'transform opacity-0 scale-95' } }
+    = yield
