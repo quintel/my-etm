@@ -245,7 +245,7 @@ nl:
       warning_header: Je staat op het punt je scenario permanent te verwijderen
     empty: Je hebt nog geen scenario's.
     open: Open
-    search_by_title: Filter op titel
+    search_by_title: "Zoek scenario's"
     title: Opgeslagen scenario's
     viewers: Gasts
     owners: Eigenaars
