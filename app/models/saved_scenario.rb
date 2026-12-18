@@ -16,7 +16,7 @@ class SavedScenario < ApplicationRecord
   after_update_commit { InvalidateCollectionScenarioJob.perform_later(self) }
 
   # Used by Fiterable Concern
-  FILTER_PARAMS = [ :search, :version, :featured, area_codes: [], end_years: [] ].freeze
+  FILTER_PARAMS = [ :search, :version, :featured, area_codes: [], end_years: [], version: [] ].freeze
 
   # Area codes to be treated the same for Filterable
   AREA_DUPS = %w[nl nl2019 nl2023].freeze

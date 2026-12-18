@@ -24,6 +24,7 @@ class SavedScenariosController < ApplicationController
   # GET /saved_scenarios
   def index
     @pagy_saved_scenarios, @saved_scenarios = pagy(ordered_user_saved_scenarios, limit: PER_PAGE)
+    load_column_filters
 
     respond_to do |format|
       format.html
@@ -39,9 +40,10 @@ class SavedScenariosController < ApplicationController
       .viewable_by?(current_user)
       .available
       .includes(*ROW_PRELOADS)
-      .order("updated_at DESC")
+      .reorder(updated_at: :desc) # SavedScenario.filter sorts by creation date
 
     @pagy_saved_scenarios, @saved_scenarios = pagy(filtered, limit: PER_PAGE)
+    load_column_filters
 
     respond_to do |format|
       format.html { render(
@@ -161,6 +163,56 @@ class SavedScenariosController < ApplicationController
   # Use callbacks to share common setup or constraints between actions.
   def set_saved_scenario
     @saved_scenario = SavedScenario.find(params[:id])
+  end
+
+  # The values the Area, Year and Version column headers can filter on, and the values ticked in
+  # this request. Each value lists all of the user's scenarios, so a ticked value never disappears;
+  # its count follows the search and the other columns' filters, so it shows what a tick would add.
+  def load_column_filters
+    scenarios = current_user.saved_scenarios.available
+    all = column_filter_combos(scenarios)
+    matching = params[:search].present? ? column_filter_combos(scenarios.by_search(params[:search])) : all
+    keys = %i[area_codes end_years version]
+
+    @selected_filters = keys.index_with { |key| Array(params[key]).map(&:to_s) }
+    @selected_filters[:area_codes] = @selected_filters[:area_codes].map { |code| dutch_area(code) }
+
+    totals, counts = keys.each_index.map do |i|
+      narrowed = matching.select do |combo, _|
+        keys.each_with_index.all? { |key, j| j == i || @selected_filters[key].empty? || @selected_filters[key].include?(combo[j]) }
+      end
+      [ tally_by(all, i), tally_by(narrowed, i) ]
+    end.transpose
+
+    option = ->(i, value, label) { { value:, label:, count: counts[i][value] } }
+    @column_filters = {
+      area_codes: totals[0].keys
+        .sort_by { |code| [ -totals[0][code], t("areas.#{code}", default: code.upcase) ] }
+        .map { |code| option.(0, code, t("areas.#{code}", default: code.upcase)) },
+      end_years: totals[1].keys.sort_by(&:to_i).map { |year| option.(1, year, year) },
+      # Latest first, then older versions newest first.
+      version: Version.where(id: totals[2].keys)
+        .sort_by { |version| [ version.default ? 0 : 1, -(version.released_on || Date.new).jd, -version.id ] }
+        .map { |version| option.(2, version.id.to_s, version.label) }
+    }
+    @total_scenarios = all.values.sum
+  end
+
+  # How many scenarios have each [area, year, version], as strings, in one query.
+  def column_filter_combos(scenarios)
+    scenarios.group(:area_code, :end_year, :version_id).count
+      .each_with_object(Hash.new(0)) do |((area, year, version), count), combos|
+        combos[[ dutch_area(area), year.to_s, version.to_s ]] += count
+      end
+  end
+
+  # The Dutch datasets filter as one area (see SavedScenario.filter), so they are counted as one.
+  def dutch_area(code)
+    SavedScenario::AREA_DUPS.include?(code) ? SavedScenario::AREA_DUPS.first : code
+  end
+
+  def tally_by(combos, index)
+    combos.each_with_object(Hash.new(0)) { |(combo, count), tally| tally[combo[index]] += count }
   end
 
   # Only allow a list of trusted parameters through.
