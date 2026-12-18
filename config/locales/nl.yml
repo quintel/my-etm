@@ -234,6 +234,14 @@ nl:
       version: Versie
       title: Titel
       updated: Bijgewerkt
+      updated_ago:
+        minutes:
+          zero: Zojuist
+          one: 1 minuut geleden
+          other: "%{count} minuten geleden"
+        hours:
+          one: 1 uur geleden
+          other: "%{count} uur geleden"
     scenario_warning:
       desc: |
         Dit scenario is beïnvloed door de recente update in oktober van de gemeentelijke en regionale

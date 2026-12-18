@@ -5,7 +5,7 @@
 .scenario-table {
   column-gap: 1.5rem;
   display: grid;
-  grid-template-columns: auto minmax(8rem, 1fr) fit-content(12rem) auto fit-content(8rem) auto;
+  grid-template-columns: auto minmax(8rem, 1fr) fit-content(12rem) auto fit-content(8rem) max-content;
 }
 .scenario-head, #saved_scenarios_list, .scenario-row {
   display: grid;
@@ -15,12 +15,17 @@
 .scenario-head, .scenario-row { align-items: center; padding: 0 0.5rem; }
 
 .scenario-head {
+  background: rgb(253, 253, 253); /* the body background, so rows scroll out of sight behind it */
   border-bottom: 1px solid #eceef0;
   color: #78818c;
   font-size: 0.8125rem;
   font-weight: 500;
-  height: 2.25rem;
+  height: 3.25rem;
+  padding-top: 1rem; /* the space under the top bar, so the header doesn't shift when the list scrolls */
+  position: sticky;
+  top: 0;
   white-space: nowrap;
+  z-index: 1;
 }
 
 .scenario-row {
@@ -50,21 +55,21 @@
 
 /* Children: 1 owner, 2 title, 3 area, 4 year, 5 version, 6 updated. */
 @container (max-width: 40rem) {
-  .scenario-table { grid-template-columns: auto minmax(8rem, 1fr) fit-content(10rem) auto auto; }
+  .scenario-table { grid-template-columns: auto minmax(8rem, 1fr) fit-content(10rem) auto max-content; }
   .scenario-head > :nth-child(5), .scenario-row > :nth-child(5) { display: none; }
 }
-@container (max-width: 30rem) {
-  .scenario-table { grid-template-columns: auto minmax(6rem, 1fr) auto; }
+@container (max-width: 33rem) {
+  .scenario-table { grid-template-columns: auto minmax(6rem, 1fr) max-content; }
   .scenario-head > :nth-child(3), .scenario-row > :nth-child(3),
   .scenario-head > :nth-child(4), .scenario-row > :nth-child(4) { display: none; }
 }
-@container (max-width: 21rem) {
+@container (max-width: 23rem) {
   .scenario-table { grid-template-columns: auto minmax(0, 1fr); }
   .scenario-head > :nth-child(6), .scenario-row > :nth-child(6) { display: none; }
 }
 
 /* The list fills the content column and the pagination stays pinned to its bottom. */
-.scenario-frame { container-type: inline-size; display: flex; flex-direction: column; min-height: 100%; padding: 1rem 0.75rem 0 0; }
+.scenario-frame { container-type: inline-size; display: flex; flex-direction: column; min-height: 100%; padding-right: 0.75rem; }
 .scenario-frame #next_url {
   align-self: stretch;
   background: rgb(253, 253, 253); /* the body background, so rows scroll out of sight behind it */

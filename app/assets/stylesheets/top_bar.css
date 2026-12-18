@@ -19,15 +19,15 @@
   gap: 0.5rem;
   line-height: 20px;
   margin-right: 0.5rem;
-  padding: 0.35rem 1rem;
+  height: 2.25rem; /* one height for every pill in the bar, same as the search and icon buttons */
+  padding: 0 1rem;
 }
 .top-bar .back-to-work:hover { background: #1f1f1f; }
 .top-bar > * { flex: none; white-space: nowrap; }
 
 /* The sidebar is always 300px, so below lg the bar runs out of room: show only the icon. */
 @media (max-width: 1023px) {
-  /* Same height as the full button: 20px line height + 2 × 0.35rem padding. */
-  .top-bar .back-to-work { height: calc(20px + 0.7rem); justify-content: center; padding: 0; width: calc(20px + 0.7rem); }
+  .top-bar .back-to-work { justify-content: center; padding: 0; width: 2.25rem; }
   .top-bar .back-to-work-label { display: none; }
 }
 
@@ -79,7 +79,7 @@
    the help, apps and language icons, then the search; the account menu stays. Widths assume the
    longest name (10rem) and the search at its 12rem minimum. */
 @container (max-width: 45rem) {
-  .top-search ~ .back-to-work { height: calc(20px + 0.7rem); justify-content: center; padding: 0; width: calc(20px + 0.7rem); }
+  .top-search ~ .back-to-work { justify-content: center; padding: 0; width: 2.25rem; }
   .top-search ~ .back-to-work .back-to-work-label { display: none; }
 }
 @container (max-width: 37.5rem) { .top-search ~ .back-to-work { display: none; } }
@@ -113,7 +113,8 @@
   gap: 0.25rem;
   line-height: 20px;
   margin-left: 0.25rem;
-  padding: 0.35rem 0.9rem;
+  height: 2.25rem;
+  padding: 0 0.9rem;
   white-space: nowrap;
 }
 .top-name:hover { background: rgba(0, 0, 0, 0.08); }
