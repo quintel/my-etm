@@ -4,6 +4,8 @@ class SavedScenariosController < ApplicationController
 
   # Saved scenarios per page; other lists keep the Pagy default (10).
   PER_PAGE = 50
+  # What each table row reads (owner, version), loaded once per page instead of once per row.
+  ROW_PRELOADS = [ :version, { saved_scenario_users: :user } ].freeze
 
   load_resource only: %i[discard undiscard publish unpublish confirm_destroy]
   load_and_authorize_resource only: %i[show edit update destroy]
@@ -22,11 +24,6 @@ class SavedScenariosController < ApplicationController
   # GET /saved_scenarios
   def index
     @pagy_saved_scenarios, @saved_scenarios = pagy(ordered_user_saved_scenarios, limit: PER_PAGE)
-    @filters = {
-      area_codes: area_codes_for_filter,
-      end_years: user_saved_scenarios.pluck(:end_year).tally,
-      versions: user_saved_scenarios.map(&:version).uniq
-    }
 
     respond_to do |format|
       format.html
@@ -41,7 +38,7 @@ class SavedScenariosController < ApplicationController
     filtered = filter!(SavedScenario)
       .viewable_by?(current_user)
       .available
-      .includes(:featured_scenario, :users)
+      .includes(*ROW_PRELOADS)
       .order("updated_at DESC")
 
     @pagy_saved_scenarios, @saved_scenarios = pagy(filtered, limit: PER_PAGE)
@@ -154,7 +151,7 @@ class SavedScenariosController < ApplicationController
     @user_saved_scenarios ||= current_user
       .saved_scenarios
       .available
-      .includes(:featured_scenario, :users)
+      .includes(*ROW_PRELOADS)
   end
 
   def ordered_user_saved_scenarios
@@ -171,19 +168,5 @@ class SavedScenariosController < ApplicationController
     params.require(:saved_scenario).permit(
       :title, :description
     )
-  end
-
-  # Make sure to group all dup area_codes for nl together
-  def area_codes_for_filter
-    area_codes = user_saved_scenarios.group(:area_code).count
-
-    dups = area_codes.select { |k, _v| SavedScenario::AREA_DUPS.include?(k) }
-
-    if dups.size > 1
-      area_codes = area_codes.except(*dups.keys)
-      area_codes[dups.keys.first] = dups.sum { |_k, v| v }
-    end
-
-    area_codes = area_codes.sort_by { |_k, v| v }.reverse
   end
 end

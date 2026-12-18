@@ -24,7 +24,9 @@
       - unless content_for?(:hide_menu_title)
         .text-xl.mb-5.mt-5
           = yield(:menu_title)
-      .grow.flex.overflow-y-auto.flex-wrap-reverse{class: 'lg:flex-nowrap'}
+      -# On narrow screens a right-hand panel wraps above the content. Without one, don't wrap: reverse
+      -# wrapping pushes a long list up behind the top bar.
+      .grow.flex.overflow-y-auto{class: content_for?(:block_right) ? 'flex-wrap-reverse lg:flex-nowrap' : nil}
         = turbo_frame_tag :toast do
           - if notice
             = render(ToastComponent.new(type: :notice, message: notice))

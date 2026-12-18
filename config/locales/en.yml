@@ -194,6 +194,14 @@ en:
       version: Version
       title: Title
       updated: Updated
+      updated_ago:
+        minutes:
+          zero: Just now
+          one: 1 minute ago
+          other: "%{count} minutes ago"
+        hours:
+          one: 1 hour ago
+          other: "%{count} hours ago"
     scenario_warning:
       desc: |
         This scenario has been affected by the recent October update of the municipal and regional datasets
