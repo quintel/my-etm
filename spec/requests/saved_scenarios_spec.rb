@@ -55,6 +55,61 @@ RSpec.describe "/saved_scenarios", type: :request do
     end
   end
 
+  describe 'column filters' do
+    let(:older) { FactoryBot.create(:version, released_on: Date.new(2024, 1, 1)) }
+    let(:newer) { FactoryBot.create(:version, released_on: Date.new(2025, 1, 1)) }
+    let(:page) { Nokogiri::HTML(response.body) }
+    let(:options) { ->(key) { page.css("#column_filter_#{key} label").map { |l| l.text.squish } } }
+
+    before do
+      sign_in(user)
+      FactoryBot.create(:saved_scenario, user: user, area_code: 'nl2019', end_year: 2030)
+      FactoryBot.create(:saved_scenario, user: user, area_code: 'DE_germany', end_year: 2050, version: older)
+      FactoryBot.create(:saved_scenario, user: user, area_code: 'DE_germany', end_year: 2040, version: newer)
+    end
+
+    it 'lists the values with counts, the Dutch datasets as one area and latest first' do
+      get saved_scenarios_url
+
+      expect(options.call(:area_codes)).to eq([ 'Germany 2', 'Netherlands 2' ])
+      expect(options.call(:end_years)).to eq([ '2030 1', '2040 1', '2050 2' ])
+      expect(options.call(:version)).to eq([ 'latest 2', "#{newer.label} 1", "#{older.label} 1" ])
+      expect(page.css('.scenario-filter-summary')).to be_empty
+    end
+
+    it 'filters, ticks the chosen values and shows how many match' do
+      get list_saved_scenarios_url, params: { area_codes: [ 'nl' ], end_years: [ '2030' ] }
+
+      expect(page.css('.scenario-row').size).to eq(1)
+      expect(page.css('#column_filter_area_codes input[checked]').map { |i| i['value'] }).to eq([ 'nl' ])
+      expect(page.css('.column-filter-button.active').map { |b| b.text.squish }).to eq([ 'Area: Netherlands', 'Year: 2030' ])
+      expect(page.css('.scenario-filter-summary').text.squish).to start_with('1 of 4 scenarios')
+    end
+
+    it "counts each column's values within the other columns' filters, keeping every value" do
+      get list_saved_scenarios_url, params: { area_codes: [ 'nl' ], end_years: [ '2030' ] }
+
+      expect(options.call(:area_codes)).to eq([ 'Germany 0', 'Netherlands 1' ])
+      expect(options.call(:end_years)).to eq([ '2030 1', '2040 0', '2050 1' ])
+      expect(page.css('#column_filter_area_codes label.empty').map { |l| l.text.squish }).to eq([ 'Germany 0' ])
+    end
+
+    it 'keeps the newest update first when filtering' do
+      edited = FactoryBot.create(:saved_scenario, user: user, area_code: 'DE_germany', end_year: 2050, title: 'Edited today', created_at: 1.year.ago)
+
+      get list_saved_scenarios_url, params: { area_codes: [ 'DE_germany' ] }
+
+      expect(page.css('.scenario-row').first.text).to include(edited.title)
+    end
+
+    it 'filters on several versions at once' do
+      get list_saved_scenarios_url, params: { version: [ older.id, newer.id ] }
+
+      expect(page.css('.scenario-row').size).to eq(2)
+      expect(page.css('.column-filter-button.active').text.squish).to eq('Version (2)')
+    end
+  end
+
   describe "GET /show" do
     context 'without a user signed in' do
       it "renders a successful response" do

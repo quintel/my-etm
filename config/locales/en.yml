@@ -194,6 +194,15 @@ en:
       version: Version
       title: Title
       updated: Updated
+      filter_by:
+        area_codes: Filter by area
+        end_years: Filter by year
+        version: Filter by version
+      clear: Clear
+      clear_filters: Clear filters
+      showing:
+        one: "%{shown} of 1 scenario"
+        other: "%{shown} of %{count} scenarios"
       updated_ago:
         minutes:
           zero: Just now

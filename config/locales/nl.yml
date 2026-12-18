@@ -234,6 +234,15 @@ nl:
       version: Versie
       title: Titel
       updated: Bijgewerkt
+      filter_by:
+        area_codes: Filter op gebied
+        end_years: Filter op jaar
+        version: Filter op versie
+      clear: Wissen
+      clear_filters: Filters wissen
+      showing:
+        one: "%{shown} van 1 scenario"
+        other: "%{shown} van %{count} scenario's"
       updated_ago:
         minutes:
           zero: Zojuist

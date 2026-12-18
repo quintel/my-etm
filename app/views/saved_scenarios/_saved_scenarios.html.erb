@@ -1,12 +1,19 @@
-<%= turbo_frame_tag "saved_scenarios", class: "scenario-frame" do %>
+<%# The column-filters controller sits on the frame element, which stays when its content is re-rendered. %>
+<%= turbo_frame_tag "saved_scenarios", class: "scenario-frame", data: { controller: "column-filters" } do %>
+  <% if @selected_filters.values.any?(&:present?) %>
+    <div class="scenario-filter-summary">
+      <%= t('saved_scenarios.table.showing', shown: pagy_saved_scenarios.count, count: @total_scenarios) %>
+      <button type="button" class="column-filter-clear" data-action="column-filters#clear"><%= t('saved_scenarios.table.clear_filters') %></button>
+    </div>
+  <% end %>
   <%= render(PagyComponent.new(pagy_objects: pagy_saved_scenarios)) do %>
     <div class="scenario-table">
       <div class="scenario-head">
         <span><%= t('saved_scenarios.table.owner') %></span>
         <span><%= t('saved_scenarios.table.title') %></span>
-        <span><%= t('saved_scenarios.table.area') %></span>
-        <span><%= t('saved_scenarios.table.end_year') %></span>
-        <span><%= t('saved_scenarios.table.version') %></span>
+        <%= render 'saved_scenarios/column_filter', key: :area_codes, label: t('saved_scenarios.table.area'), options: @column_filters[:area_codes], selected: @selected_filters[:area_codes] %>
+        <%= render 'saved_scenarios/column_filter', key: :end_years, label: t('saved_scenarios.table.end_year'), options: @column_filters[:end_years], selected: @selected_filters[:end_years] %>
+        <%= render 'saved_scenarios/column_filter', key: :version, label: t('saved_scenarios.table.version'), options: @column_filters[:version], selected: @selected_filters[:version] %>
         <span><%= t('saved_scenarios.table.updated') %></span>
       </div>
       <div id="saved_scenarios_list">
