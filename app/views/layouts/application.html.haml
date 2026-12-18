@@ -29,9 +29,11 @@
             = render(ToastComponent.new(type: :notice, message: notice))
           - if alert
             = render(ToastComponent.new(type: :alert, message: alert))
-        %div.height-0.overflow-y-auto.pr-5{class: 'basis-full lg:basis-3/4'}
+        -# The right-hand panel only shows when the page fills it; otherwise the content takes the full width.
+        %div.height-0.overflow-y-auto.pr-5{class: content_for?(:block_right) ? 'basis-full lg:basis-3/4' : 'basis-full'}
           = yield
-        = render partial: "layouts/block_right"
+        - if content_for?(:block_right)
+          = render partial: "layouts/block_right"
     = turbo_frame_tag :modal
     - if @not_logged_in_for_a_while
       = render partial: 'layouts/welcome_back'

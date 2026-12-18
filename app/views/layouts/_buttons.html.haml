@@ -3,6 +3,7 @@
 - etm_model_url = Version.find_by(tag: active_version_tag)&.model_url || 'https://energytransitionmodel.com'
 - on_collections = controller_name == 'collections' && !controller_path.include?('admin')
 .top-bar
+  = yield(:top_search)
   - if cookies[:etm_last_visited_page].present?
     = link_to back_to_etm_path, class: 'back-to-work', title: t('continue_working'), 'aria-label': t('continue_working') do
       = heroicon 'arrow-uturn-left', options: { class: 'w-4 h-4' }

@@ -204,7 +204,7 @@ en:
       warning_header: You are permanently deleting your scenario
     empty: You don't have any scenarios.
     open: Open
-    search_by_title: Filter by title
+    search_by_title: Search scenarios
     title: Saved scenarios
     owners: Owners
     collaborators: Collaborators
