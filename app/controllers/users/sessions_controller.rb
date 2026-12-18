@@ -4,16 +4,9 @@ module Users
   class SessionsController < Devise::SessionsController
     include JwtSessionCookies
 
-    # Other ETM apps link here with the page the user was trying to reach. Devise resumes from
-    # session["user_return_to"] after a successful sign-in, so stash it there; the POST that
-    # follows no longer carries the query string.
-    def new
-      if (target = EtmAppRedirects.validate(params[:return_to]))
-        session["user_return_to"] = target
-      end
-
-      super
-    end
+    # Prepended, so it runs before Devise's require_no_authentication, which decides whether the
+    # form is shown at all.
+    prepend_before_action :prepare_sign_in, only: :new
 
     def create
       # Devise yields the just-signed-in resource here; use it directly
@@ -61,9 +54,23 @@ module Users
 
     private
 
+    # Other ETM apps link here with the page the user was trying to reach. Devise resumes from
+    # session["user_return_to"] after a successful sign-in, so stash it there; the POST that
+    # follows no longer carries the query string.
+    #
+    # A lapsed session is slid back first, so require_no_authentication sends a user who is still
+    # signed in on to that page instead of showing them the form.
+    def prepare_sign_in
+      recover_jwt_session
+
+      if (target = EtmAppRedirects.validate(params[:return_to]))
+        session["user_return_to"] = target
+      end
+    end
+
     # Devise's stock guard checks Warden, which we no longer persist. Base "already signed in" on
-    # the JWT cookie (current_user) instead, so a valid session skips the form and a lapsed one
-    # always shows it — the same source of truth Doorkeeper uses, so the two cannot loop.
+    # the JWT cookie (current_user) instead, so a valid session skips the form and a signed-out
+    # visitor sees it — the same source of truth Doorkeeper uses, so the two cannot loop.
     def require_no_authentication
       return unless current_user
 
