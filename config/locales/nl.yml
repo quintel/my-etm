@@ -380,3 +380,24 @@ nl:
         nog steeds alles doen wat je gewend was met je collecties en scenarios.
         Alle account opties zijn zoals vanouds beschikbaar. Ben je klaar om het
         nieuwe jasje van jouw scenarios te bekijken?
+  top_bar:
+    help: Help
+    apps: Apps
+    language: Taal
+    about: Over
+    documentation: Documentatie
+    releases: Releases
+    contact: Contact
+    about_etm: Over het ETM
+    collaborate: Samenwerken
+    my_scenarios: Mijn Scenario's
+    my_scenarios_description: Opgeslagen scenario's en collecties
+    single_scenario: Standaard
+    single_scenario_description: Verken een enkel scenario
+    collections: Collecties
+    collections_description: Vergelijk scenario's en transitiepaden
+    pyetm_description: Werk met het ETM vanuit Python
+    api_description: Gebruik de rekenmodule via de API
+    dataset_manager_description: Verken de brondata
+    account_settings: Accountinstellingen
+    sign_out: Uitloggen

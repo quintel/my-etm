@@ -1,0 +1,158 @@
+/* Top bar: Back to work, help, apps, language and account menus. Matches the ETModel navbar menus. */
+
+.top-bar {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  padding: 0.25rem 0;
+}
+
+.top-bar .back-to-work {
+  align-items: center;
+  background: #3a3a3a;
+  border-radius: 9999px;
+  color: #fff;
+  display: inline-flex;
+  font-size: 0.875rem;
+  font-weight: 600;
+  gap: 0.5rem;
+  line-height: 20px;
+  margin-right: 0.5rem;
+  padding: 0.35rem 1rem;
+}
+.top-bar .back-to-work:hover { background: #1f1f1f; }
+
+.top-menu { position: relative; }
+
+.top-trigger { cursor: pointer; }
+
+.top-icon {
+  align-items: center;
+  border-radius: 9999px;
+  color: #5c5c5c;
+  display: inline-flex;
+  height: 2.25rem;
+  justify-content: center;
+  width: 2.25rem;
+}
+.top-icon:hover, .top-icon[aria-expanded="true"] { background: rgba(0, 0, 0, 0.06); color: #1f2937; }
+/* Font Awesome glyphs at the size ETModel shows them (18px icons, 16px caret). */
+.top-glyph { height: 18px; width: auto; }
+.top-caret { height: 16px; transition: transform 0.15s; width: auto; }
+
+.top-name {
+  align-items: center;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 9999px;
+  color: #1f2937;
+  display: inline-flex;
+  font-size: 0.875rem;
+  font-weight: 500;
+  gap: 0.25rem;
+  line-height: 20px;
+  margin-left: 0.25rem;
+  padding: 0.35rem 0.9rem;
+  white-space: nowrap;
+}
+.top-name:hover { background: rgba(0, 0, 0, 0.08); }
+
+/* Panels: do not set display here, Tailwind's "hidden" class toggles them. */
+.top-panel {
+  background: #fff;
+  border: 1px solid #d0d5d8;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  color: #1f2937;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  padding: 0.5rem;
+  position: absolute;
+  right: 0;
+  text-align: left;
+  top: calc(100% + 0.5rem);
+  white-space: nowrap;
+  z-index: 50;
+}
+.top-panel ul { list-style: none; margin: 0; padding: 0; }
+
+.top-panel .menu-link {
+  align-items: center;
+  border-radius: 6px;
+  color: #1f2937;
+  display: flex;
+  font-weight: 500;
+  gap: 0.75rem;
+  padding: 0.3125rem 0.625rem;
+}
+.top-panel .menu-link:hover { background: #f3f4f6; }
+
+.top-panel .menu-section {
+  border-top: 1px solid #d0d5d8;
+  color: #78818c;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  margin-top: 0.375rem;
+  padding: 0.625rem 0.625rem 0.25rem;
+  text-transform: uppercase;
+}
+.top-panel .menu-section:first-child { border-top: none; margin-top: 0; padding-top: 0.25rem; }
+
+.top-panel .menu-legal {
+  border-top: 1px solid #d0d5d8;
+  color: #78818c;
+  display: flex;
+  font-size: 0.75rem;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+  padding: 0.5rem 0.625rem 0.25rem;
+}
+.top-panel .menu-legal a { color: #78818c; }
+.top-panel .menu-legal a:hover { color: #1f2937; }
+
+.top-panel .menu-sep { border-top: 1px solid #d0d5d8; margin: 0.25rem 0; }
+
+.help-panel { width: 15rem; }
+
+.language-panel { width: 10rem; }
+.language-panel .menu-check { color: #2563eb; margin-left: auto; }
+
+.account-panel { width: 16rem; }
+.account-panel .account-who { display: flex; flex-direction: column; padding: 0.375rem 0.625rem 0.5rem; }
+.account-panel .account-name { font-weight: 500; }
+.account-panel .account-email { color: #78818c; font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; }
+
+/* Apps list: icon tile, name and one-line description; the current app is highlighted
+   like the current version in the model's version picker. */
+.apps-panel { width: 22.5rem; } /* room for the tick on the current row (My Scenarios) */
+.apps-panel .app-link {
+  align-items: center;
+  border-radius: 6px;
+  color: #1f2937;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.5rem 0.625rem;
+}
+.apps-panel .app-link:hover { background: #f3f4f6; }
+.apps-panel .app-link.current { background: #dbedfe; }
+.apps-panel .app-link.current .app-name { color: #2563eb; }
+
+.apps-panel .app-icon {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #d0d5d8;
+  border-radius: 6px;
+  color: #56b351;
+  display: flex;
+  flex: none;
+  height: 2rem;
+  justify-content: center;
+  width: 2rem;
+}
+.apps-panel .app-icon img { display: block; height: 1.25rem; margin: 0; object-fit: contain; width: 1.25rem; }
+
+.apps-panel .app-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.apps-panel .app-name { font-weight: 500; }
+.apps-panel .app-description { color: #78818c; font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apps-panel .app-check { color: #2563eb; flex: none; }

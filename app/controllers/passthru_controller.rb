@@ -2,7 +2,10 @@ class PassthruController < ApplicationController
   def last
     last_page = cookies[:etm_last_visited_page]
 
-    if last_page && valid_redirect_url?(last_page)
+    # ETModel stores "/" when no scenario was open: send the user to the ETModel landing page.
+    if last_page.blank? || last_page == '/'
+      redirect_to Version.find_by(tag: active_version_tag)&.model_url || root_path, allow_other_host: true
+    elsif valid_redirect_url?(last_page)
       redirect_to last_page, allow_other_host: true
     else
       redirect_to root_path
