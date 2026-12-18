@@ -82,7 +82,8 @@ RSpec.describe "/saved_scenarios", type: :request do
 
       expect(page.css('.scenario-row').size).to eq(1)
       expect(page.css('#column_filter_area_codes input[checked]').map { |i| i['value'] }).to eq([ 'nl' ])
-      expect(page.css('.column-filter-button.active').map { |b| b.text.squish }).to eq([ 'Area: Netherlands', 'Year: 2030' ])
+      expect(page.css('.column-filter-button.active').map { |b| [ b.text.squish, b['aria-label'] ] })
+        .to eq([ [ 'Area', 'Area, filtered: Netherlands' ], [ 'Year', 'Year, filtered: 2030' ] ])
       expect(page.css('.scenario-filter-summary').text.squish).to start_with('1 of 4 scenarios')
     end
 
@@ -106,7 +107,8 @@ RSpec.describe "/saved_scenarios", type: :request do
       get list_saved_scenarios_url, params: { version: [ older.id, newer.id ] }
 
       expect(page.css('.scenario-row').size).to eq(2)
-      expect(page.css('.column-filter-button.active').text.squish).to eq('Version (2)')
+      expect(page.css('.column-filter-button.active').first['aria-label'])
+        .to eq("Version, filtered: #{newer.label}, #{older.label}")
     end
   end
 
