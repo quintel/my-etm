@@ -198,6 +198,7 @@ en:
         area_codes: Filter by area
         end_years: Filter by year
         version: Filter by version
+      filtered: "%{label}, filtered: %{values}"
       clear: Clear
       clear_filters: Clear filters
       showing:
