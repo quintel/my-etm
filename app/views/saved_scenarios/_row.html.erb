@@ -1,0 +1,17 @@
+<%# One table row on Saved scenarios. Trash and admin keep using SavedScenarios::Row::Component. %>
+<% owner = saved_scenario.owners.first %>
+<% area = t("areas.#{saved_scenario.area_code}", default: saved_scenario.area_code.upcase) %>
+<% updated = saved_scenario.updated_at.in_time_zone %>
+<%= link_to saved_scenario_path(saved_scenario), data: { turbo_frame: "_top" }, class: "scenario-row" do %>
+  <span class="scenario-owner bg-midnight-900 text-midnight-200" title="<%= owner&.email %>"><%= owner&.initials&.capitalize || "?" %></span>
+  <span class="scenario-title">
+    <span class="scenario-cell" title="<%= saved_scenario.title %>"><%= saved_scenario.title %></span>
+    <% if saved_scenario.private %>
+      <span title="<%= t('scenario.private') %>"><%= heroicon 'eye-slash', options: { class: 'w-4 h-4' } %></span>
+    <% end %>
+  </span>
+  <span class="scenario-cell" title="<%= area %>"><%= area %></span>
+  <span class="scenario-cell"><%= saved_scenario.end_year %></span>
+  <span class="scenario-cell"><%= saved_scenario.version.label %></span>
+  <span class="scenario-cell"><%= updated.today? ? l(updated, format: "%H:%M") : l(updated.to_date, format: "%-d %b %Y") %></span>
+<% end %>

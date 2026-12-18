@@ -27,4 +27,9 @@ export default class extends Controller {
 
     this.formTarget.requestSubmit()
   }
+
+  // After clearing the top-bar search, keep typing in the same field.
+  focusSearch() {
+    this.formTarget.querySelector('input[type="text"]')?.focus()
+  }
 }

@@ -2,6 +2,9 @@ class SavedScenariosController < ApplicationController
   include Pagy::Method
   include Filterable
 
+  # Saved scenarios per page; other lists keep the Pagy default (10).
+  PER_PAGE = 50
+
   load_resource only: %i[discard undiscard publish unpublish confirm_destroy]
   load_and_authorize_resource only: %i[show edit update destroy]
 
@@ -18,7 +21,7 @@ class SavedScenariosController < ApplicationController
 
   # GET /saved_scenarios
   def index
-    @pagy_saved_scenarios, @saved_scenarios = pagy(ordered_user_saved_scenarios)
+    @pagy_saved_scenarios, @saved_scenarios = pagy(ordered_user_saved_scenarios, limit: PER_PAGE)
     @filters = {
       area_codes: area_codes_for_filter,
       end_years: user_saved_scenarios.pluck(:end_year).tally,
@@ -41,7 +44,7 @@ class SavedScenariosController < ApplicationController
       .includes(:featured_scenario, :users)
       .order("updated_at DESC")
 
-    @pagy_saved_scenarios, @saved_scenarios = pagy(filtered)
+    @pagy_saved_scenarios, @saved_scenarios = pagy(filtered, limit: PER_PAGE)
 
     respond_to do |format|
       format.html { render(
