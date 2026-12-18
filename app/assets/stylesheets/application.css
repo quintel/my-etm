@@ -15,5 +15,6 @@
  *= require_self
  *= require actiontext
  *= require top_bar
+ *= require scenario_table
  *= require application.tailwind
 */

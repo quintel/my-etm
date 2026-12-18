@@ -187,6 +187,13 @@ en:
     unknown: Unknown user
     you: you
   saved_scenarios:
+    table:
+      owner: Owner
+      area: Area
+      end_year: Year
+      version: Version
+      title: Title
+      updated: Updated
     scenario_warning:
       desc: |
         This scenario has been affected by the recent October update of the municipal and regional datasets
@@ -205,6 +212,7 @@ en:
     empty: You don't have any scenarios.
     open: Open
     search_by_title: Search scenarios
+    clear_search: Clear search
     title: Saved scenarios
     owners: Owners
     collaborators: Collaborators

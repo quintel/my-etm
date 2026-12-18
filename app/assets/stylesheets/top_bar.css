@@ -57,6 +57,23 @@
 .top-search input::placeholder { color: #5f6368; }
 .top-search input:focus { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); outline: none; }
 .top-search-icon { color: #5f6368; left: 1rem; pointer-events: none; position: absolute; top: 50%; transform: translateY(-50%); }
+/* The clear button only shows once something is typed. */
+.top-search:has(.top-search-clear) input { padding-right: 2.75rem; }
+.top-search-clear {
+  align-items: center;
+  border-radius: 9999px;
+  color: #5f6368;
+  display: flex;
+  height: 2rem;
+  justify-content: center;
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2rem;
+}
+.top-search-clear:hover { background: rgba(60, 64, 67, 0.1); }
+.top-search input:placeholder-shown ~ .top-search-clear { display: none; }
 
 /* With the search, items drop out as the bar narrows: first Back to work (label, then button), then
    the help, apps and language icons, then the search; the account menu stays. Widths assume the

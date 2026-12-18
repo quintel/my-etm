@@ -227,6 +227,13 @@ nl:
     unknown: Onbekende gebruiker
     you: jij
   saved_scenarios:
+    table:
+      owner: Eigenaar
+      area: Gebied
+      end_year: Jaar
+      version: Versie
+      title: Titel
+      updated: Bijgewerkt
     scenario_warning:
       desc: |
         Dit scenario is beïnvloed door de recente update in oktober van de gemeentelijke en regionale
@@ -246,6 +253,7 @@ nl:
     empty: Je hebt nog geen scenario's.
     open: Open
     search_by_title: "Zoek scenario's"
+    clear_search: Zoekopdracht wissen
     title: Opgeslagen scenario's
     viewers: Gasts
     owners: Eigenaars
