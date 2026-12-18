@@ -4,9 +4,9 @@
 - on_collections = controller_name == 'collections' && !controller_path.include?('admin')
 .top-bar
   - if cookies[:etm_last_visited_page].present?
-    = link_to back_to_etm_path, class: 'back-to-work' do
+    = link_to back_to_etm_path, class: 'back-to-work', title: t('continue_working'), 'aria-label': t('continue_working') do
       = heroicon 'arrow-uturn-left', options: { class: 'w-4 h-4' }
-      = t('continue_working')
+      %span.back-to-work-label= t('continue_working')
 
   -# Help
   = render layout: 'layouts/top_bar/menu', locals: { id: 'help-button', label: t('top_bar.help'), title: t('top_bar.help'), trigger_class: 'top-icon', panel_class: 'help-panel', trigger: inline_svg('top_bar/question-circle.svg', class: 'top-glyph') } do

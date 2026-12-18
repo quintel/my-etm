@@ -22,6 +22,21 @@
   padding: 0.35rem 1rem;
 }
 .top-bar .back-to-work:hover { background: #1f1f1f; }
+.top-bar > * { flex: none; white-space: nowrap; }
+
+/* The sidebar is always 300px, so below lg the bar runs out of room: show only the icon. */
+@media (max-width: 1023px) {
+  /* Same height as the full button: 20px line height + 2 × 0.35rem padding. */
+  .top-bar .back-to-work { height: calc(20px + 0.7rem); justify-content: center; padding: 0; width: calc(20px + 0.7rem); }
+  .top-bar .back-to-work-label { display: none; }
+}
+
+/* Too narrow for everything (about 25rem with the longest name): keep only Back to work and the
+   account menu, so the bar never runs into the sidebar. */
+.top-bar { container-type: inline-size; }
+@container (max-width: 25rem) {
+  .top-menu:has(.top-icon) { display: none; }
+}
 
 .top-menu { position: relative; }
 
@@ -56,6 +71,7 @@
   white-space: nowrap;
 }
 .top-name:hover { background: rgba(0, 0, 0, 0.08); }
+.top-name > span { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; }
 
 /* Panels: do not set display here, Tailwind's "hidden" class toggles them. */
 .top-panel {
