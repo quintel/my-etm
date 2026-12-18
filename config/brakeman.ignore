@@ -181,6 +181,29 @@
         22
       ],
       "note": ""
+    },
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "56ab298434fa08a3948638ce216f78485146364a905abfc8468f1bd04be38855",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "app/controllers/passthru_controller.rb",
+      "line": 7,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to((Version.find_by(:tag => active_version_tag).model_url or root_path), :allow_other_host => true)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "PassthruController",
+        "method": "last"
+      },
+      "user_input": "Version.find_by(:tag => active_version_tag).model_url",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "The target is the model_url of a known Version record, built from settings, not from user input."
     }
   ],
   "brakeman_version": "8.1.0"
