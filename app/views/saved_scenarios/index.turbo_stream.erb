@@ -1,6 +1,0 @@
-<%= turbo_stream.append "saved_scenarios_list" do %>
-  <%= render partial: "saved_scenarios/row", collection: @saved_scenarios, as: :saved_scenario %>
-<% end %>
-<%= turbo_stream.update "next_url" do %>
-  <%= render(MorePagy::Component.new(pagy: @pagy_saved_scenarios)) %>
-<% end %>

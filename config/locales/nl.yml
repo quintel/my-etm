@@ -241,9 +241,9 @@ nl:
       filtered: "%{label}, gefilterd: %{values}"
       clear: Wissen
       clear_filters: Filters wissen
-      showing:
-        one: "%{shown} van 1 scenario"
-        other: "%{shown} van %{count} scenario's"
+      range: "%{from}–%{to} van %{count}"
+      previous_page: Vorige pagina
+      next_page: Volgende pagina
       updated_ago:
         minutes:
           zero: Zojuist
