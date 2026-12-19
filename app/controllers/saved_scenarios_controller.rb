@@ -25,11 +25,6 @@ class SavedScenariosController < ApplicationController
   def index
     @pagy_saved_scenarios, @saved_scenarios = pagy(ordered_user_saved_scenarios, limit: PER_PAGE)
     load_column_filters
-
-    respond_to do |format|
-      format.html
-      format.turbo_stream
-    end
   end
 
   # Renders a partial of saved_scenarios based on turbo search and filters
@@ -45,13 +40,10 @@ class SavedScenariosController < ApplicationController
     @pagy_saved_scenarios, @saved_scenarios = pagy(filtered, limit: PER_PAGE)
     load_column_filters
 
-    respond_to do |format|
-      format.html { render(
-        partial: "saved_scenarios",
-        locals: { saved_scenarios: @saved_scenarios, pagy_saved_scenarios: @pagy_saved_scenarios }
-      ) }
-      format.turbo_stream { render(:index) }
-    end
+    render(
+      partial: "saved_scenarios",
+      locals: { saved_scenarios: @saved_scenarios, pagy_saved_scenarios: @pagy_saved_scenarios }
+    )
   end
 
   # GET /saved_scenarios/1
@@ -195,7 +187,6 @@ class SavedScenariosController < ApplicationController
         .sort_by { |version| [ version.default ? 0 : 1, -(version.released_on || Date.new).jd, -version.id ] }
         .map { |version| option.(2, version.id.to_s, version.label) }
     }
-    @total_scenarios = all.values.sum
   end
 
   # How many scenarios have each [area, year, version], as strings, in one query.

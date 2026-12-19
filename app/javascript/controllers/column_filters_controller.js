@@ -43,15 +43,18 @@ export default class extends Controller {
     event.target.form.requestSubmit()
   }
 
-  // One column's "Clear" (with a filter param) or "Clear filters" above the table (without).
+  // One column's "Clear" (with a filter param), or "Clear filters" in the list bar (without), which
+  // also empties the search so the full list comes back.
   clear(event) {
     const filter = event.params.filter
+    const form = document.getElementById("scenario-search")
     const boxes = [...this.element.querySelectorAll(".column-filter-panel input[type=checkbox]")]
       .filter((box) => !filter || box.closest(".column-filter-panel").dataset.filter === filter)
 
     boxes.forEach((box) => { box.checked = false })
+    if (!filter && form?.elements.search) form.elements.search.value = ""
     this.focusId = null
-    boxes[0]?.form?.requestSubmit()
+    form?.requestSubmit()
   }
 
   // Runs again for the new panels after each re-render.

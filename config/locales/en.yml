@@ -201,9 +201,9 @@ en:
       filtered: "%{label}, filtered: %{values}"
       clear: Clear
       clear_filters: Clear filters
-      showing:
-        one: "%{shown} of 1 scenario"
-        other: "%{shown} of %{count} scenarios"
+      range: "%{from}–%{to} of %{count}"
+      previous_page: Previous page
+      next_page: Next page
       updated_ago:
         minutes:
           zero: Just now
