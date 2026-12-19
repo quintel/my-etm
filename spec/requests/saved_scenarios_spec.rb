@@ -55,6 +55,113 @@ RSpec.describe "/saved_scenarios", type: :request do
     end
   end
 
+  describe 'column filters' do
+    let(:older) { FactoryBot.create(:version, released_on: Date.new(2024, 1, 1)) }
+    let(:newer) { FactoryBot.create(:version, released_on: Date.new(2025, 1, 1)) }
+    let(:page) { Nokogiri::HTML(response.body) }
+    let(:options) { ->(key) { page.css("#column_filter_#{key} label").map { |l| l.text.squish } } }
+
+    before do
+      sign_in(user)
+      FactoryBot.create(:saved_scenario, user: user, area_code: 'nl2019', end_year: 2030)
+      FactoryBot.create(:saved_scenario, user: user, area_code: 'DE_germany', end_year: 2050, version: older)
+      FactoryBot.create(:saved_scenario, user: user, area_code: 'DE_germany', end_year: 2040, version: newer)
+    end
+
+    it 'lists the values with counts, the Dutch datasets as one area and latest first' do
+      get saved_scenarios_url
+
+      expect(options.call(:area_codes)).to eq([ 'Germany 2', 'Netherlands 2' ])
+      expect(options.call(:end_years)).to eq([ '2030 1', '2040 1', '2050 2' ])
+      expect(options.call(:version)).to eq([ 'latest 2', "#{newer.label} 1", "#{older.label} 1" ])
+      expect(page.css('.list-bar-clear')).to be_empty
+      expect(page.css('.list-bar-range').text).to eq('1–4 of 4')
+      expect(page.css('.list-bar-arrow').map { |a| [ a.name, a['disabled'], a['aria-label'] ] })
+        .to eq([ [ 'button', 'disabled', 'Previous page' ], [ 'button', 'disabled', 'Next page' ] ])
+    end
+
+    it 'filters, ticks the chosen values and shows how many match' do
+      get list_saved_scenarios_url, params: { area_codes: [ 'nl' ], end_years: [ '2030' ] }
+
+      expect(page.css('.scenario-row').size).to eq(1)
+      expect(page.css('#column_filter_area_codes input[checked]').map { |i| i['value'] }).to eq([ 'nl' ])
+      expect(page.css('.column-filter-button.active').map { |b| [ b.text.squish, b['aria-label'] ] })
+        .to eq([ [ 'Area', 'Area, filtered: Netherlands' ], [ 'Year', 'Year, filtered: 2030' ] ])
+      expect(page.css('.list-bar-clear').text.squish).to eq('Clear filters')
+      expect(page.css('.list-bar-range').text).to eq('1–1 of 1')
+    end
+
+    it "counts each column's values within the other columns' filters, keeping every value" do
+      get list_saved_scenarios_url, params: { area_codes: [ 'nl' ], end_years: [ '2030' ] }
+
+      expect(options.call(:area_codes)).to eq([ 'Germany 0', 'Netherlands 1' ])
+      expect(options.call(:end_years)).to eq([ '2030 1', '2040 0', '2050 1' ])
+      expect(page.css('#column_filter_area_codes label.empty').map { |l| l.text.squish }).to eq([ 'Germany 0' ])
+    end
+
+    it 'keeps the newest update first when filtering' do
+      edited = FactoryBot.create(:saved_scenario, user: user, area_code: 'DE_germany', end_year: 2050, title: 'Edited today', created_at: 1.year.ago)
+
+      get list_saved_scenarios_url, params: { area_codes: [ 'DE_germany' ] }
+
+      expect(page.css('.scenario-row').first.text).to include(edited.title)
+    end
+
+    it 'filters on several versions at once' do
+      get list_saved_scenarios_url, params: { version: [ older.id, newer.id ] }
+
+      expect(page.css('.scenario-row').size).to eq(2)
+      expect(page.css('.column-filter-button.active').first['aria-label'])
+        .to eq("Version, filtered: #{newer.label}, #{older.label}")
+    end
+  end
+
+  describe 'list bar' do
+    # Methods, not lets: a test that follows an arrow reads a second response.
+    def page = Nokogiri::HTML(response.body)
+    def arrows = page.css('.list-bar-arrow').to_h { |a| [ a['aria-label'], a['href'] ] }
+
+    before do
+      stub_const('SavedScenariosController::PER_PAGE', 2)
+      sign_in(user)
+      user_scenario
+      3.times { |i| FactoryBot.create(:saved_scenario, user: user, area_code: 'nl2019', end_year: 2030 + i) }
+    end
+
+    it 'pages forward and back, keeping the filters, with the arrow at either end disabled' do
+      get list_saved_scenarios_url, params: { area_codes: [ 'nl' ] }
+
+      expect(page.css('.list-bar-range').text).to eq('1–2 of 4')
+      expect(arrows['Previous page']).to be_nil
+      expect(Rack::Utils.parse_nested_query(URI(arrows['Next page']).query))
+        .to include('area_codes' => [ 'nl' ], 'page' => '2')
+
+      get arrows['Next page']
+
+      expect(page.css('.list-bar-range').text).to eq('3–4 of 4')
+      expect(page.css('.scenario-row').size).to eq(2)
+      expect(arrows['Previous page']).to be_present
+      expect(arrows['Next page']).to be_nil
+    end
+
+    it 'shows the range in Dutch' do
+      get list_saved_scenarios_url, params: { locale: 'nl' }
+
+      expect(page.css('.list-bar-range').text).to eq('1–2 van 4')
+      expect(arrows.keys).to eq([ 'Vorige pagina', 'Volgende pagina' ])
+    ensure
+      I18n.locale = I18n.default_locale # rubocop:disable Rails/I18nLocaleAssignment
+    end
+
+    it 'keeps the bar but drops the range and arrows when nothing matches' do
+      get list_saved_scenarios_url, params: { search: 'no scenario has this title' }
+
+      expect(page.css('.list-bar')).to be_present
+      expect(page.css('.list-bar-clear')).to be_present
+      expect(page.css('.list-bar-pager')).to be_empty
+    end
+  end
+
   describe "GET /show" do
     context 'without a user signed in' do
       it "renders a successful response" do

@@ -19,15 +19,15 @@
   gap: 0.5rem;
   line-height: 20px;
   margin-right: 0.5rem;
-  padding: 0.35rem 1rem;
+  height: 2.25rem; /* one height for every pill in the bar, same as the search and icon buttons */
+  padding: 0 1rem;
 }
 .top-bar .back-to-work:hover { background: #1f1f1f; }
 .top-bar > * { flex: none; white-space: nowrap; }
 
 /* The sidebar is always 300px, so below lg the bar runs out of room: show only the icon. */
 @media (max-width: 1023px) {
-  /* Same height as the full button: 20px line height + 2 × 0.35rem padding. */
-  .top-bar .back-to-work { height: calc(20px + 0.7rem); justify-content: center; padding: 0; width: calc(20px + 0.7rem); }
+  .top-bar .back-to-work { justify-content: center; padding: 0; width: 2.25rem; }
   .top-bar .back-to-work-label { display: none; }
 }
 
@@ -39,6 +39,52 @@
 }
 
 .top-menu { position: relative; }
+
+/* Title search on the left of the bar (Saved scenarios only); the menus stay on the right. */
+.top-bar > .top-search { flex: 0 1 28rem; margin-right: auto; min-width: 12rem; position: relative; }
+.top-search ~ .back-to-work { margin-left: 1rem; }
+/* Same height as the icon buttons. */
+.top-search input {
+  background: #f1f3f4;
+  border: 0;
+  border-radius: 9999px;
+  color: #1f2937;
+  font-size: 0.875rem;
+  height: 2.25rem;
+  padding: 0 1rem 0 2.75rem;
+  width: 100%;
+}
+.top-search input::placeholder { color: #5f6368; }
+.top-search input:focus { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); outline: none; }
+.top-search-icon { color: #5f6368; left: 1rem; pointer-events: none; position: absolute; top: 50%; transform: translateY(-50%); }
+/* The clear button only shows once something is typed. */
+.top-search:has(.top-search-clear) input { padding-right: 2.75rem; }
+.top-search-clear {
+  align-items: center;
+  border-radius: 9999px;
+  color: #5f6368;
+  display: flex;
+  height: 2rem;
+  justify-content: center;
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2rem;
+}
+.top-search-clear:hover { background: rgba(60, 64, 67, 0.1); }
+.top-search input:placeholder-shown ~ .top-search-clear { display: none; }
+
+/* With the search, items drop out as the bar narrows: first Back to work (label, then button), then
+   the help, apps and language icons, then the search; the account menu stays. Widths assume the
+   longest name (10rem) and the search at its 12rem minimum. */
+@container (max-width: 45rem) {
+  .top-search ~ .back-to-work { justify-content: center; padding: 0; width: 2.25rem; }
+  .top-search ~ .back-to-work .back-to-work-label { display: none; }
+}
+@container (max-width: 37.5rem) { .top-search ~ .back-to-work { display: none; } }
+@container (max-width: 33.5rem) { .top-search ~ .top-menu:has(.top-icon) { display: none; } }
+@container (max-width: 25.5rem) { .top-bar > .top-search { display: none; } }
 
 .top-trigger { cursor: pointer; }
 
@@ -67,7 +113,8 @@
   gap: 0.25rem;
   line-height: 20px;
   margin-left: 0.25rem;
-  padding: 0.35rem 0.9rem;
+  height: 2.25rem;
+  padding: 0 0.9rem;
   white-space: nowrap;
 }
 .top-name:hover { background: rgba(0, 0, 0, 0.08); }
