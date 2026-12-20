@@ -107,6 +107,32 @@ RSpec.describe "/saved_scenarios", type: :request do
       expect(page.css('.scenario-row').first.text).to include(edited.title)
     end
 
+    it 'filters on visibility, treating an unset private flag as public' do
+      private_one = FactoryBot.create(:saved_scenario, user: user, area_code: 'nl2019', end_year: 2050, private: true)
+      SavedScenario.where.not(id: private_one.id).first.update_column(:private, nil)
+
+      get list_saved_scenarios_url, params: { visibility: [ 'private' ] }
+
+      expect(page.css('.scenario-row').map { |row| row.css('.scenario-cell').first.text }).to eq([ private_one.title ])
+      expect(page.css('.scenario-row .scenario-visibility [role=img]').map { |i| i['aria-label'] }).to eq([ 'Private' ])
+      expect(options.call(:visibility)).to eq([ 'Public 4', 'Private 1' ])
+      expect(page.css('.column-filter-button.active').first.then { |b| [ b['aria-label'], b['title'] ] })
+        .to eq([ 'Visibility, filtered: Private', nil ])
+
+      get list_saved_scenarios_url, params: { visibility: [ 'public' ] }
+      public_page = Nokogiri::HTML(response.body) # `page` keeps the first response
+
+      expect(public_page.css('.scenario-row').size).to eq(4)
+      expect(public_page.css('.scenario-row .scenario-visibility [role=img]')).to be_empty
+    end
+
+    it 'names the visibility header for screen readers only' do
+      get saved_scenarios_url
+
+      header = page.css('.column-filter-button[data-filter=visibility]').first
+      expect([ header['aria-label'], header['title'], header.text.squish ]).to eq([ 'Visibility', nil, '' ])
+    end
+
     it 'filters on several versions at once' do
       get list_saved_scenarios_url, params: { version: [ older.id, newer.id ] }
 

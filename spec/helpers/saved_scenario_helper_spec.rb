@@ -13,7 +13,7 @@ RSpec.describe SavedScenarioHelper, type: :helper do
     end
 
     it 'counts minutes within the hour' do
-      expect(helper.updated_label(59.minutes.ago)).to eq('59 minutes ago')
+      expect(helper.updated_label(59.minutes.ago)).to eq('59 min ago')
     end
 
     it 'counts whole hours within the day' do

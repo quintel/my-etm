@@ -157,14 +157,14 @@ class SavedScenariosController < ApplicationController
     @saved_scenario = SavedScenario.find(params[:id])
   end
 
-  # The values the Area, Year and Version column headers can filter on, and the values ticked in
+  # The values the Area, Year, Version and Visibility column headers can filter on, and the values ticked in
   # this request. Each value lists all of the user's scenarios, so a ticked value never disappears;
   # its count follows the search and the other columns' filters, so it shows what a tick would add.
   def load_column_filters
     scenarios = current_user.saved_scenarios.available
     all = column_filter_combos(scenarios)
     matching = params[:search].present? ? column_filter_combos(scenarios.by_search(params[:search])) : all
-    keys = %i[area_codes end_years version]
+    keys = %i[area_codes end_years version visibility]
 
     @selected_filters = keys.index_with { |key| Array(params[key]).map(&:to_s) }
     @selected_filters[:area_codes] = @selected_filters[:area_codes].map { |code| dutch_area(code) }
@@ -185,15 +185,17 @@ class SavedScenariosController < ApplicationController
       # Latest first, then older versions newest first.
       version: Version.where(id: totals[2].keys)
         .sort_by { |version| [ version.default ? 0 : 1, -(version.released_on || Date.new).jd, -version.id ] }
-        .map { |version| option.(2, version.id.to_s, version.label) }
+        .map { |version| option.(2, version.id.to_s, version.label) },
+      # Both values always, public first, so the panel reads the same for every user.
+      visibility: %w[public private].map { |value| option.(3, value, t("scenario_bar.private.#{value == 'private'}")) }
     }
   end
 
-  # How many scenarios have each [area, year, version], as strings, in one query.
+  # How many scenarios have each [area, year, version, visibility], as strings, in one query.
   def column_filter_combos(scenarios)
-    scenarios.group(:area_code, :end_year, :version_id).count
-      .each_with_object(Hash.new(0)) do |((area, year, version), count), combos|
-        combos[[ dutch_area(area), year.to_s, version.to_s ]] += count
+    scenarios.group(:area_code, :end_year, :version_id, :private).count
+      .each_with_object(Hash.new(0)) do |((area, year, version, private), count), combos|
+        combos[[ dutch_area(area), year.to_s, version.to_s, private ? "private" : "public" ]] += count
       end
   end
 

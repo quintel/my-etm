@@ -20,7 +20,7 @@ module SavedScenarioHelper
     can?(:update, saved_scenario)
   end
 
-  # "5 minutes ago" / "3 hours ago" within a day, else the date. Relative times are right in every
+  # "5 min ago" / "3 hours ago" within a day, else the date. Relative times are right in every
   # time zone; the app runs in UTC, so a clock time would be off for users outside it.
   def updated_label(time)
     age = [Time.current - time, 0].max

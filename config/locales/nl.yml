@@ -234,10 +234,12 @@ nl:
       version: Versie
       title: Titel
       updated: Bijgewerkt
+      visibility: Zichtbaarheid
       filter_by:
         area_codes: Filter op gebied
         end_years: Filter op jaar
         version: Filter op versie
+        visibility: Filter op zichtbaarheid
       filtered: "%{label}, gefilterd: %{values}"
       clear: Wissen
       clear_filters: Filters wissen
@@ -247,8 +249,8 @@ nl:
       updated_ago:
         minutes:
           zero: Zojuist
-          one: 1 minuut geleden
-          other: "%{count} minuten geleden"
+          one: 1 min geleden
+          other: "%{count} min geleden"
         hours:
           one: 1 uur geleden
           other: "%{count} uur geleden"

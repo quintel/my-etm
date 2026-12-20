@@ -12,6 +12,7 @@
       <%= render 'saved_scenarios/column_filter', key: :end_years, label: t('saved_scenarios.table.end_year'), options: @column_filters[:end_years], selected: @selected_filters[:end_years] %>
       <%= render 'saved_scenarios/column_filter', key: :version, label: t('saved_scenarios.table.version'), options: @column_filters[:version], selected: @selected_filters[:version] %>
       <span><%= t('saved_scenarios.table.updated') %></span>
+      <%= render 'saved_scenarios/column_filter', key: :visibility, label: t('saved_scenarios.table.visibility'), icon: 'eye', options: @column_filters[:visibility], selected: @selected_filters[:visibility] %>
     </div>
     <div id="saved_scenarios_list">
       <%= render partial: "saved_scenarios/row", collection: saved_scenarios, as: :saved_scenario %>

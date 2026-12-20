@@ -1,12 +1,12 @@
-/* Saved scenarios as a Drive-style table: Owner | Title | Area | Year | Version | Updated.
+/* Saved scenarios as a Drive-style table: Owner | Title | Area | Year | Version | Updated | Visibility.
    One grid for the whole table (rows use subgrid). The narrow grey columns have sizes that never depend
    on their content, so filtering, which changes the rows, cannot move a column; the title takes the rest.
-   As the table narrows, Version drops out first, then Year and Area, then Updated. */
+   As the table narrows, Version and Visibility drop out first, then Year and Area, then Updated. */
 
 .scenario-table {
-  column-gap: 1.5rem;
+  column-gap: 1rem;
   display: grid;
-  grid-template-columns: auto minmax(8rem, 1fr) minmax(6rem, 10rem) 4rem 5.5rem 7.5rem;
+  grid-template-columns: auto minmax(8rem, 1fr) minmax(6rem, 10rem) 4rem 5rem 7rem 2.5rem;
 }
 .scenario-head, #saved_scenarios_list, .scenario-row {
   display: grid;
@@ -50,16 +50,18 @@
   width: 1.625rem;
 }
 
-.scenario-title { align-items: center; color: #1f2937; display: flex; font-size: 0.9375rem; font-weight: 500; gap: 0.375rem; min-width: 0; }
-.scenario-title svg { color: #78818c; flex: none; }
+.scenario-title { color: #1f2937; font-size: 0.9375rem; font-weight: 500; }
+/* Visibility: the private icon, or nothing for a public scenario. */
+.scenario-visibility { color: #78818c; display: flex; }
 
-/* Children: 1 owner, 2 title, 3 area, 4 year, 5 version, 6 updated. */
-@container (max-width: 42rem) {
-  .scenario-table { grid-template-columns: auto minmax(8rem, 1fr) minmax(6rem, 10rem) 4rem 7.5rem; }
-  .scenario-head > :nth-child(5), .scenario-row > :nth-child(5) { display: none; }
+/* Children: 1 owner, 2 title, 3 area, 4 year, 5 version, 6 updated, 7 visibility. */
+@container (max-width: 46rem) {
+  .scenario-table { grid-template-columns: auto minmax(8rem, 1fr) minmax(6rem, 10rem) 4rem 7rem; }
+  .scenario-head > :nth-child(5), .scenario-row > :nth-child(5),
+  .scenario-head > :nth-child(7), .scenario-row > :nth-child(7) { display: none; }
 }
 @container (max-width: 35rem) {
-  .scenario-table { grid-template-columns: auto minmax(6rem, 1fr) 7.5rem; }
+  .scenario-table { grid-template-columns: auto minmax(6rem, 1fr) 7rem; }
   .scenario-head > :nth-child(3), .scenario-row > :nth-child(3),
   .scenario-head > :nth-child(4), .scenario-row > :nth-child(4) { display: none; }
 }
@@ -92,8 +94,9 @@
 .list-bar-arrow:hover { background: rgba(60, 64, 67, 0.08); }
 .list-bar-arrow:disabled { background: none; color: #c4c9ce; cursor: default; }
 
-/* Area, Year and Version filters in the column headers. The panels reuse the top bar's .top-panel. */
-.column-filter { min-width: 0; position: relative; }
+/* Area, Year, Version and Visibility filters in the column headers. The panels reuse the top bar's .top-panel. */
+/* Flex, not a text line: an icon-only button has no text baseline and would sit too high. */
+.column-filter { display: flex; min-width: 0; position: relative; }
 .column-filter-button {
   align-items: center;
   border-radius: 6px;
@@ -112,9 +115,10 @@
 .column-filter-dot::before { background: #2563eb; border-radius: 9999px; content: ''; height: 0.375rem; width: 0.375rem; }
 
 .column-filter-panel { font-weight: 500; left: -0.5rem; max-height: 20rem; overflow-y: auto; right: auto; width: 15rem; }
-/* Year and Version sit near the right edge, so their panels open leftwards. */
+/* Year, Version and Visibility sit near the right edge, so their panels open leftwards. */
 .scenario-head > :nth-child(4) .column-filter-panel,
-.scenario-head > :nth-child(5) .column-filter-panel { left: auto; right: 0; }
+.scenario-head > :nth-child(5) .column-filter-panel,
+.scenario-head > :nth-child(7) .column-filter-panel { left: auto; right: 0; }
 
 .column-filter-option { align-items: center; border-radius: 6px; cursor: pointer; display: flex; gap: 0.625rem; padding: 0.3125rem 0.625rem; }
 .column-filter-option:hover { background: #f3f4f6; }

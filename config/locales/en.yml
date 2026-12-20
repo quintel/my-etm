@@ -194,10 +194,12 @@ en:
       version: Version
       title: Title
       updated: Updated
+      visibility: Visibility
       filter_by:
         area_codes: Filter by area
         end_years: Filter by year
         version: Filter by version
+        visibility: Filter by visibility
       filtered: "%{label}, filtered: %{values}"
       clear: Clear
       clear_filters: Clear filters
@@ -207,8 +209,8 @@ en:
       updated_ago:
         minutes:
           zero: Just now
-          one: 1 minute ago
-          other: "%{count} minutes ago"
+          one: 1 min ago
+          other: "%{count} min ago"
         hours:
           one: 1 hour ago
           other: "%{count} hours ago"

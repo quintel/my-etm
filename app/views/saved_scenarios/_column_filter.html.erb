@@ -1,15 +1,21 @@
-<%# A filterable column header (Area, Year, Version): the button keeps its label, so an active filter
-    never changes the header's width; a dot in place of the chevron marks it, and aria-label names the values.
-    The checkboxes belong to the top-bar search form, so filters and search submit together. %>
+<%# A filterable column header (Area, Year, Version, Visibility): the button keeps its label, so an active
+    filter never changes the header's width; a dot in place of the chevron marks it, and aria-label names the values.
+    With an icon (Visibility) the button shows the icon instead of the label, which then only names it for screen
+    readers, without a tooltip. The checkboxes belong to the top-bar search form, so filters and search submit together. %>
 <% chosen = options.select { |option| selected.include?(option[:value]) } %>
 <% title = t("saved_scenarios.table.filter_by.#{key}") %>
 <% filtered = chosen.any? && t('saved_scenarios.table.filtered', label:, values: chosen.map { |option| option[:label] }.join(', ')) %>
 <span class="column-filter">
   <button type="button" class="column-filter-button<%= ' active' if chosen.any? %>"
-    <% if filtered %>title="<%= filtered %>" aria-label="<%= filtered %>"<% end %>
+    <% if filtered && !local_assigns[:icon] %>title="<%= filtered %>"<% end %>
+    <% if filtered || local_assigns[:icon] %>aria-label="<%= filtered || label %>"<% end %>
     aria-expanded="false" aria-controls="column_filter_<%= key %>"
     data-column-filters-target="trigger" data-filter="<%= key %>" data-action="column-filters#toggle">
-    <span class="column-filter-label"><%= label %></span>
+    <% if local_assigns[:icon] %>
+      <%= heroicon icon, options: { class: 'w-4 h-4 flex-none' } %>
+    <% else %>
+      <span class="column-filter-label"><%= label %></span>
+    <% end %>
     <% if filtered %>
       <span class="column-filter-dot" aria-hidden="true"></span>
     <% else %>
