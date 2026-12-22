@@ -35,6 +35,12 @@ describe FeaturedScenariosController do
       expect(response.status).to eq(200)
     end
 
+    it 'marks Scenarios as the current page in the sidebar' do
+      get(:show, params: { saved_scenario_id: saved_scenario.id })
+      current = Nokogiri::HTML(response.body).css('.sidebar a[aria-current="page"]')
+      expect(current.map { |link| link[:href] }).to eq([saved_scenarios_path])
+    end
+
     context 'when creating an invalid featured scenario' do
       let(:request) do
         get(
