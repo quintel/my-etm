@@ -19,19 +19,24 @@
 
   %body{data: session_keeper_attributes}
     = render partial: "layouts/sidebar"
-    .p-10.py-5.flex.flex-col.h-screen{class: 'ml-[300px]'}
+    .px-10.pb-5.flex.flex-col.h-screen{class: 'ml-[280px]'}
       = render partial: "layouts/buttons"
-      .text-xl.mb-5.mt-5
-        = yield(:menu_title)
-      .grow.flex.overflow-y-auto.flex-wrap-reverse{class: 'lg:flex-nowrap'}
+      - unless content_for?(:hide_menu_title)
+        .text-xl.mb-5.mt-5
+          = yield(:menu_title)
+      -# On narrow screens a right-hand panel wraps above the content. Without one, don't wrap: reverse
+      -# wrapping pushes a long list up behind the top bar.
+      .grow.flex.overflow-y-auto{class: content_for?(:block_right) ? 'flex-wrap-reverse lg:flex-nowrap' : nil}
         = turbo_frame_tag :toast do
           - if notice
             = render(ToastComponent.new(type: :notice, message: notice))
           - if alert
             = render(ToastComponent.new(type: :alert, message: alert))
-        %div.height-0.overflow-y-auto.pr-5{class: 'basis-full lg:basis-3/4'}
+        -# The right-hand panel only shows when the page fills it; otherwise the content takes the full width.
+        %div.height-0.overflow-y-auto{class: content_for?(:block_right) ? 'basis-full lg:basis-3/4 pr-5' : 'basis-full'}
           = yield
-        = render partial: "layouts/block_right"
+        - if content_for?(:block_right)
+          = render partial: "layouts/block_right"
     = turbo_frame_tag :modal
     - if @not_logged_in_for_a_while
       = render partial: 'layouts/welcome_back'

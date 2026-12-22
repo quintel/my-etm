@@ -1,9 +1,21 @@
-<%= turbo_frame_tag "saved_scenarios" do %>
-  <%= render(PagyComponent.new(pagy_objects: pagy_saved_scenarios)) do %>
-    <div id="saved_scenarios_list" class="grid grid-rows-10 gap-y-2">
-      <% saved_scenarios.each do |saved_scenario| %>
-        <%= render(SavedScenarios::Row::Component.new(path: saved_scenario_path(saved_scenario), saved_scenario: saved_scenario)) %>
-      <% end %>
+<%# The column-filters controller sits on the frame element, which stays when its content is re-rendered.
+    autoscroll brings the frame's top into view after each load, so a new page, search or filter starts at the first row. %>
+<%= turbo_frame_tag "saved_scenarios", class: "scenario-frame", autoscroll: true,
+      data: { controller: "column-filters", autoscroll_block: "start" } do %>
+  <%= render 'saved_scenarios/list_bar', pagy: pagy_saved_scenarios,
+        filtered: @selected_filters.values.any?(&:present?) || params[:search].present? %>
+  <div class="scenario-table">
+    <div class="scenario-head">
+      <%= render 'saved_scenarios/column_filter', key: :owner, label: t('saved_scenarios.table.owner'), options: @column_filters[:owner], selected: @selected_filters[:owner] %>
+      <span><%= t('saved_scenarios.table.title') %></span>
+      <%= render 'saved_scenarios/column_filter', key: :area_codes, label: t('saved_scenarios.table.area'), options: @column_filters[:area_codes], selected: @selected_filters[:area_codes] %>
+      <%= render 'saved_scenarios/column_filter', key: :end_years, label: t('saved_scenarios.table.end_year'), options: @column_filters[:end_years], selected: @selected_filters[:end_years] %>
+      <%= render 'saved_scenarios/column_filter', key: :version, label: t('saved_scenarios.table.version'), options: @column_filters[:version], selected: @selected_filters[:version] %>
+      <span><%= t('saved_scenarios.table.updated') %></span>
+      <%= render 'saved_scenarios/column_filter', key: :visibility, label: t('saved_scenarios.table.visibility'), icon: 'eye', options: @column_filters[:visibility], selected: @selected_filters[:visibility] %>
     </div>
-  <% end %>
+    <div id="saved_scenarios_list">
+      <%= render partial: "saved_scenarios/row", collection: saved_scenarios, as: :saved_scenario %>
+    </div>
+  </div>
 <% end %>

@@ -55,6 +55,225 @@ RSpec.describe "/saved_scenarios", type: :request do
     end
   end
 
+  describe 'column filters' do
+    let(:older) { FactoryBot.create(:version, released_on: Date.new(2024, 1, 1)) }
+    let(:newer) { FactoryBot.create(:version, released_on: Date.new(2025, 1, 1)) }
+    let(:page) { Nokogiri::HTML(response.body) }
+    let(:options) { ->(key) { page.css("#column_filter_#{key} label").map { |l| l.text.squish } } }
+
+    before do
+      sign_in(user)
+      FactoryBot.create(:saved_scenario, user: user, area_code: 'nl2019', end_year: 2030)
+      FactoryBot.create(:saved_scenario, user: user, area_code: 'DE_germany', end_year: 2050, version: older)
+      FactoryBot.create(:saved_scenario, user: user, area_code: 'DE_germany', end_year: 2040, version: newer)
+    end
+
+    it 'lists the values with counts, the Dutch datasets as one area and latest first' do
+      get saved_scenarios_url
+
+      expect(options.call(:area_codes)).to eq([ 'Germany 2', 'Netherlands 2' ])
+      expect(options.call(:end_years)).to eq([ '2030 1', '2040 1', '2050 2' ])
+      expect(options.call(:version)).to eq([ 'latest 2', "#{newer.label} 1", "#{older.label} 1" ])
+      expect(page.css('.list-bar-clear')).to be_empty
+      expect(page.css('.list-bar-range').text).to eq('1–4 of 4')
+      expect(page.css('.list-bar-arrow').map { |a| [ a.name, a['disabled'], a['aria-label'] ] })
+        .to eq([ [ 'button', 'disabled', 'Previous page' ], [ 'button', 'disabled', 'Next page' ] ])
+    end
+
+    it 'filters, ticks the chosen values and shows how many match' do
+      get list_saved_scenarios_url, params: { area_codes: [ 'nl' ], end_years: [ '2030' ] }
+
+      expect(page.css('.scenario-row').size).to eq(1)
+      expect(page.css('#column_filter_area_codes input[checked]').map { |i| i['value'] }).to eq([ 'nl' ])
+      expect(page.css('.column-filter-button.active').map { |b| [ b.text.squish, b['aria-label'] ] })
+        .to eq([ [ 'Area', 'Area, filtered: Netherlands' ], [ 'Year', 'Year, filtered: 2030' ] ])
+      expect(page.css('.list-bar-clear').text.squish).to eq('Clear filters')
+      expect(page.css('.list-bar-range').text).to eq('1–1 of 1')
+    end
+
+    it "counts each column's values within the other columns' filters, keeping every value" do
+      get list_saved_scenarios_url, params: { area_codes: [ 'nl' ], end_years: [ '2030' ] }
+
+      expect(options.call(:area_codes)).to eq([ 'Germany 0', 'Netherlands 1' ])
+      expect(options.call(:end_years)).to eq([ '2030 1', '2040 0', '2050 1' ])
+      expect(page.css('#column_filter_area_codes label.empty').map { |l| l.text.squish }).to eq([ 'Germany 0' ])
+    end
+
+    it 'keeps the newest update first when filtering' do
+      edited = FactoryBot.create(:saved_scenario, user: user, area_code: 'DE_germany', end_year: 2050, title: 'Edited today', created_at: 1.year.ago)
+
+      get list_saved_scenarios_url, params: { area_codes: [ 'DE_germany' ] }
+
+      expect(page.css('.scenario-row').first.text).to include(edited.title)
+    end
+
+    it 'filters on visibility, treating an unset private flag as public' do
+      private_one = FactoryBot.create(:saved_scenario, user: user, area_code: 'nl2019', end_year: 2050, private: true)
+      SavedScenario.where.not(id: private_one.id).first.update_column(:private, nil)
+
+      get list_saved_scenarios_url, params: { visibility: [ 'private' ] }
+
+      expect(page.css('.scenario-row').map { |row| row.css('.scenario-cell').first.text }).to eq([ private_one.title ])
+      expect(page.css('.scenario-row .scenario-visibility [role=img]').map { |i| i['aria-label'] }).to eq([ 'Private' ])
+      expect(options.call(:visibility)).to eq([ 'Public 4', 'Private 1' ])
+      expect(page.css('.column-filter-button.active').first.then { |b| [ b['aria-label'], b['title'] ] })
+        .to eq([ 'Visibility, filtered: Private', nil ])
+
+      get list_saved_scenarios_url, params: { visibility: [ 'public' ] }
+      public_page = Nokogiri::HTML(response.body) # `page` keeps the first response
+
+      expect(public_page.css('.scenario-row').size).to eq(4)
+      expect(public_page.css('.scenario-row .scenario-visibility [role=img]')).to be_empty
+    end
+
+    describe 'on owner' do
+      # Methods, not lets: these tests read several responses.
+      def page = Nokogiri::HTML(response.body)
+      def titles = page.css('.scenario-row .scenario-title').map(&:text)
+      def owner_options = page.css('#column_filter_owner label').map { |l| l.text.squish }
+
+      # The tag's letter, tooltip and whether it is blue, for the scenario with this title
+      def tag(title)
+        tag = page.css('.scenario-row').find { |row| row.css('.scenario-title').text == title }.css('.scenario-owner').first
+        [ tag.text, tag['title'], tag['class'].include?('bg-midnight-900') ]
+      end
+
+      def share(title, role, owner: colleague, **attributes)
+        scenario = FactoryBot.create(:saved_scenario, user: owner, title:, **attributes)
+        FactoryBot.create(:saved_scenario_user, saved_scenario: scenario, user:, role_id: User::Roles.index_of(role))
+      end
+
+      let(:user) { FactoryBot.create(:user, name: 'Mia Me') }
+      let(:colleague) { FactoryBot.create(:user, name: 'Colin Colleague') }
+
+      before do
+        share('Viewed', :scenario_viewer, area_code: 'nl2019', end_year: 2030)
+        share('Collaborated', :scenario_collaborator)
+        share('Co-owned', :scenario_owner)
+      end
+
+      it 'counts a co-owned scenario as owned, and viewed and collaborated ones as shared' do
+        get saved_scenarios_url
+        expect(owner_options).to eq([ 'Owned by me 5', 'Shared with me 2' ])
+
+        get list_saved_scenarios_url, params: { owner: [ 'me' ] }
+        expect(titles).to include('Co-owned').and have_attributes(size: 5)
+        expect(page.css('.column-filter-button.active').map { |b| b['aria-label'] }).to eq([ 'Owner, filtered: Owned by me' ])
+
+        get list_saved_scenarios_url, params: { owner: [ 'shared' ] }
+        expect(titles).to contain_exactly('Viewed', 'Collaborated')
+      end
+
+      it 'shows everything with both ticked' do
+        get list_saved_scenarios_url, params: { owner: %w[me shared] }
+
+        expect(titles.size).to eq(7)
+      end
+
+      it 'combines with the search and the other filters, in the list and the counts' do
+        get list_saved_scenarios_url, params: { owner: [ 'shared' ], area_codes: [ 'nl' ], end_years: [ '2030' ] }
+        expect(titles).to eq([ 'Viewed' ])
+        expect(owner_options).to eq([ 'Owned by me 1', 'Shared with me 1' ])
+
+        get list_saved_scenarios_url, params: { owner: [ 'me' ], search: 'Viewed' }
+        expect(titles).to be_empty
+        expect(owner_options).to eq([ 'Owned by me 0', 'Shared with me 1' ])
+      end
+
+      it 'keeps both options for a user without shared scenarios' do
+        sign_in(admin)
+        get saved_scenarios_url
+
+        expect(owner_options).to eq([ 'Owned by me 1', 'Shared with me 0' ])
+      end
+
+      it 'keeps the filter while paging' do
+        stub_const('SavedScenariosController::PER_PAGE', 1)
+        get list_saved_scenarios_url, params: { owner: [ 'shared' ] }
+        get page.css('.list-bar-arrow[href]').first['href']
+
+        expect(page.css('.list-bar-range').text).to eq('2–2 of 2')
+      end
+
+      it "shows the user's own letter in blue and another owner's in grey, naming every owner" do
+        [ saved_scenarios_url, list_saved_scenarios_url(owner: %w[me shared]) ].each do |url|
+          get url
+
+          expect(tag('Co-owned')).to eq([ 'M', 'Mia Me, Colin Colleague', true ])
+          expect(tag('Viewed')).to eq([ 'C', 'Colin Colleague', false ])
+        end
+      end
+
+      it 'ignores an unknown value without failing' do
+        get list_saved_scenarios_url, params: { owner: [ 'nobody' ] }
+
+        expect(response).to be_successful
+        expect(titles).to be_empty
+      end
+    end
+
+    it 'names the visibility header for screen readers only' do
+      get saved_scenarios_url
+
+      header = page.css('.column-filter-button[data-filter=visibility]').first
+      expect([ header['aria-label'], header['title'], header.text.squish ]).to eq([ 'Visibility', nil, '' ])
+    end
+
+    it 'filters on several versions at once' do
+      get list_saved_scenarios_url, params: { version: [ older.id, newer.id ] }
+
+      expect(page.css('.scenario-row').size).to eq(2)
+      expect(page.css('.column-filter-button.active').first['aria-label'])
+        .to eq("Version, filtered: #{newer.label}, #{older.label}")
+    end
+  end
+
+  describe 'list bar' do
+    # Methods, not lets: a test that follows an arrow reads a second response.
+    def page = Nokogiri::HTML(response.body)
+    def arrows = page.css('.list-bar-arrow').to_h { |a| [ a['aria-label'], a['href'] ] }
+
+    before do
+      stub_const('SavedScenariosController::PER_PAGE', 2)
+      sign_in(user)
+      user_scenario
+      3.times { |i| FactoryBot.create(:saved_scenario, user: user, area_code: 'nl2019', end_year: 2030 + i) }
+    end
+
+    it 'pages forward and back, keeping the filters, with the arrow at either end disabled' do
+      get list_saved_scenarios_url, params: { area_codes: [ 'nl' ] }
+
+      expect(page.css('.list-bar-range').text).to eq('1–2 of 4')
+      expect(arrows['Previous page']).to be_nil
+      expect(Rack::Utils.parse_nested_query(URI(arrows['Next page']).query))
+        .to include('area_codes' => [ 'nl' ], 'page' => '2')
+
+      get arrows['Next page']
+
+      expect(page.css('.list-bar-range').text).to eq('3–4 of 4')
+      expect(page.css('.scenario-row').size).to eq(2)
+      expect(arrows['Previous page']).to be_present
+      expect(arrows['Next page']).to be_nil
+    end
+
+    it 'shows the range in Dutch' do
+      get list_saved_scenarios_url, params: { locale: 'nl' }
+
+      expect(page.css('.list-bar-range').text).to eq('1–2 van 4')
+      expect(arrows.keys).to eq([ 'Vorige pagina', 'Volgende pagina' ])
+    ensure
+      I18n.locale = I18n.default_locale # rubocop:disable Rails/I18nLocaleAssignment
+    end
+
+    it 'keeps the bar but drops the range and arrows when nothing matches' do
+      get list_saved_scenarios_url, params: { search: 'no scenario has this title' }
+
+      expect(page.css('.list-bar')).to be_present
+      expect(page.css('.list-bar-clear')).to be_present
+      expect(page.css('.list-bar-pager')).to be_empty
+    end
+  end
+
   describe "GET /show" do
     context 'without a user signed in' do
       it "renders a successful response" do

@@ -227,6 +227,37 @@ nl:
     unknown: Onbekende gebruiker
     you: jij
   saved_scenarios:
+    table:
+      owner: Eigenaar
+      area: Gebied
+      end_year: Jaar
+      version: Versie
+      title: Titel
+      updated: Bijgewerkt
+      visibility: Zichtbaarheid
+      owned_by:
+        me: Van mij
+        shared: Gedeeld met mij
+      filter_by:
+        area_codes: Filter op gebied
+        owner: Filter op eigenaar
+        end_years: Filter op jaar
+        version: Filter op versie
+        visibility: Filter op zichtbaarheid
+      filtered: "%{label}, gefilterd: %{values}"
+      clear: Wissen
+      clear_filters: Filters wissen
+      range: "%{from}–%{to} van %{count}"
+      previous_page: Vorige pagina
+      next_page: Volgende pagina
+      updated_ago:
+        minutes:
+          zero: Zojuist
+          one: 1 min geleden
+          other: "%{count} min geleden"
+        hours:
+          one: 1 uur geleden
+          other: "%{count} uur geleden"
     scenario_warning:
       desc: |
         Dit scenario is beïnvloed door de recente update in oktober van de gemeentelijke en regionale
@@ -245,7 +276,8 @@ nl:
       warning_header: Je staat op het punt je scenario permanent te verwijderen
     empty: Je hebt nog geen scenario's.
     open: Open
-    search_by_title: Filter op titel
+    search_by_title: "Zoek scenario's"
+    clear_search: Zoekopdracht wissen
     title: Opgeslagen scenario's
     viewers: Gasts
     owners: Eigenaars
@@ -384,6 +416,7 @@ nl:
     help: Help
     apps: Features
     account: Account
+    back: Terug
     language: Taal
     about: Over
     documentation: Documentatie

@@ -1,9 +1,15 @@
-- content_for :title, "#{t('saved_scenarios.title')} - #{t('meta.title')}"
-- content_for :menu_title, t('saved_scenarios.title')
+- content_for :title, "#{t('sidebar.saved_scenarios')} - #{t('meta.title')}"
+-# No page heading here: the table starts right under the top bar.
+- content_for :hide_menu_title, true
 
-= render(partial: "block_right_with_filters", locals: {   |
-  has_saved_scenarios: @saved_scenarios.present?,         |
-  filters: @filters })                                    |
+-# Title search in the top bar; filters the "saved_scenarios" turbo frame while typing.
+- if @saved_scenarios.present?
+  - content_for :top_search do
+    = form_with url: list_saved_scenarios_path, method: :get, id: 'scenario-search', class: 'top-search', data: { controller: 'search-form', search_form_target: 'form', turbo_frame: 'saved_scenarios', 'turbo-method': 'get' } do |form|
+      = heroicon 'magnifying-glass', options: { class: 'top-search-icon w-5 h-5' }
+      = form.text_field :search, placeholder: t('saved_scenarios.search_by_title'), autocomplete: 'off', 'aria-label': t('saved_scenarios.search_by_title'), data: { action: 'input->search-form#search' }
+      %button.top-search-clear{type: 'button', title: t('saved_scenarios.clear_search'), 'aria-label': t('saved_scenarios.clear_search'), data: { action: 'search-form#clear search-form#focusSearch' }}
+        = heroicon 'x-mark', options: { class: 'w-5 h-5' }
 
 - if @saved_scenarios.present?
   = render(partial: "saved_scenarios", locals: {pagy_saved_scenarios: @pagy_saved_scenarios, saved_scenarios: @saved_scenarios})

@@ -1,0 +1,41 @@
+<%# A filterable column header (Owner, Area, Year, Version, Visibility): the button keeps its label, so an active
+    filter never changes the header's width; a dot in place of the chevron marks it, and aria-label names the values.
+    With an icon (Visibility) the button shows the icon instead of the label, which then only names it for screen
+    readers, without a tooltip. The checkboxes belong to the top-bar search form, so filters and search submit together. %>
+<% chosen = options.select { |option| selected.include?(option[:value]) } %>
+<% title = t("saved_scenarios.table.filter_by.#{key}") %>
+<% filtered = chosen.any? && t('saved_scenarios.table.filtered', label:, values: chosen.map { |option| option[:label] }.join(', ')) %>
+<span class="column-filter">
+  <button type="button" class="column-filter-button<%= ' active' if chosen.any? %>"
+    <% if filtered && !local_assigns[:icon] %>title="<%= filtered %>"<% end %>
+    <% if filtered || local_assigns[:icon] %>aria-label="<%= filtered || label %>"<% end %>
+    aria-expanded="false" aria-controls="column_filter_<%= key %>"
+    data-column-filters-target="trigger" data-filter="<%= key %>" data-action="column-filters#toggle">
+    <% if local_assigns[:icon] %>
+      <%= heroicon icon, options: { class: 'w-4 h-4 flex-none' } %>
+    <% else %>
+      <span class="column-filter-label"><%= label %></span>
+    <% end %>
+    <% if filtered %>
+      <span class="column-filter-dot" aria-hidden="true"></span>
+    <% else %>
+      <%= heroicon 'chevron-down', options: { class: 'w-3 h-3 flex-none' } %>
+    <% end %>
+  </button>
+  <div id="column_filter_<%= key %>" class="top-panel column-filter-panel" role="group" aria-label="<%= title %>" hidden
+    data-column-filters-target="panel" data-filter="<%= key %>">
+    <div class="menu-section"><%= title %></div>
+    <% options.each do |option| %>
+      <label class="column-filter-option<%= ' empty' if option[:count].zero? %>">
+        <input type="checkbox" id="column_filter_<%= key %>_<%= option[:value] %>" name="<%= key %>[]" value="<%= option[:value] %>"
+          form="scenario-search" <%= 'checked' if selected.include?(option[:value]) %> data-action="column-filters#change">
+        <span class="column-filter-value"><%= option[:label] %></span>
+        <span class="column-filter-count"><%= option[:count] %></span>
+      </label>
+    <% end %>
+    <div class="menu-sep"></div>
+    <button type="button" class="column-filter-clear" data-action="column-filters#clear" data-column-filters-filter-param="<%= key %>">
+      <%= t('saved_scenarios.table.clear') %>
+    </button>
+  </div>
+</span>

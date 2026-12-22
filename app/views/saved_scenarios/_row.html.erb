@@ -1,0 +1,21 @@
+<%# One table row on Saved scenarios. Trash and admin keep using SavedScenarios::Row::Component. %>
+<%# The owners, the current user first. From the preloaded users, instead of a query per row. The tag is blue for
+    the user's own scenarios, also with several owners, and grey for the rest. %>
+<% owners = saved_scenario.saved_scenario_users.select { |u| u.role_id == User::Roles.index_of(:scenario_owner) }
+     .sort_by { |u| [ u.user_id == current_user.id ? 0 : 1, u.id ] } %>
+<% mine = owners.first&.user_id == current_user.id %>
+<% area = t("areas.#{saved_scenario.area_code}", default: saved_scenario.area_code.upcase) %>
+<%= link_to saved_scenario_path(saved_scenario), data: { turbo_frame: "_top" }, class: "scenario-row" do %>
+  <span class="scenario-owner <%= mine ? 'bg-midnight-900 text-midnight-200' : 'bg-gray-200 text-gray-800' %>" title="<%= owners.filter_map(&:name).join(', ') %>"><%= owners.first&.initials&.capitalize || "?" %></span>
+  <span class="scenario-title scenario-cell" title="<%= saved_scenario.title %>"><%= saved_scenario.title %></span>
+  <span class="scenario-cell" title="<%= area %>"><%= area %></span>
+  <span class="scenario-cell"><%= saved_scenario.end_year %></span>
+  <span class="scenario-cell"><%= saved_scenario.version.label %></span>
+  <span class="scenario-cell"><%= updated_label(saved_scenario.updated_at) %></span>
+  <%# Visibility: only private scenarios show the icon; public is the default. %>
+  <span class="scenario-visibility">
+    <% if saved_scenario.private %>
+      <span role="img" title="<%= t('scenario_bar.private.true') %>" aria-label="<%= t('scenario_bar.private.true') %>"><%= heroicon 'eye-slash', options: { class: 'w-4 h-4' } %></span>
+    <% end %>
+  </span>
+<% end %>

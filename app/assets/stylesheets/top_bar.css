@@ -1,44 +1,92 @@
 /* Top bar: Back to work, help, apps, language and account menus. Matches the ETModel navbar menus. */
 
-.top-bar {
-  align-items: center;
-  display: flex;
-  gap: 0.5rem;
-  justify-content: flex-end;
-  padding: 0.25rem 0;
-}
+/* As high as ETModel's header ($header-height), so the logo and the bar don't jump between the apps. */
+.top-bar, .sidebar .logo { align-items: center; display: flex; flex: none; height: 57px; }
 
+.sidebar .logo { gap: 0.875rem; padding: 0 1rem; }
+.sidebar .logo img { width: 37px; }
+
+/* The negative margins end the bar 1rem from the window edge, like ETModel (the page keeps its 2.5rem),
+   and keep the page 4px below the buttons, instead of below the full 57px. */
+.top-bar { gap: 0.5rem; justify-content: flex-end; margin: 0 -1.5rem -6.5px 0; }
+
+/* Sits where ETModel has My Scenarios, and is as wide: the hidden ::after holds that label. So the
+   icons left of it don't jump between the apps. */
 .top-bar .back-to-work {
-  align-items: center;
-  background: #3a3a3a;
+  align-content: center;
+  background: rgba(0, 0, 0, 0.05);
   border-radius: 9999px;
-  color: #fff;
-  display: inline-flex;
+  color: #1f2937;
+  display: inline-grid;
   font-size: 0.875rem;
-  font-weight: 600;
-  gap: 0.5rem;
+  font-weight: 500;
+  height: 2.25rem; /* one height for every pill in the bar, same as the search and icon buttons */
+  justify-items: center;
   line-height: 20px;
-  margin-right: 0.5rem;
-  padding: 0.35rem 1rem;
+  padding: 0 0.9rem;
 }
-.top-bar .back-to-work:hover { background: #1f1f1f; }
+.top-bar .back-to-work::after { content: attr(data-same-width-as); height: 0; visibility: hidden; }
+.top-bar .back-to-work:hover { background: rgba(0, 0, 0, 0.08); }
+.back-to-work-content { align-items: center; display: flex; gap: 0.5rem; }
 .top-bar > * { flex: none; white-space: nowrap; }
 
-/* The sidebar is always 300px, so below lg the bar runs out of room: show only the icon. */
-@media (max-width: 1023px) {
-  /* Same height as the full button: 20px line height + 2 × 0.35rem padding. */
-  .top-bar .back-to-work { height: calc(20px + 0.7rem); justify-content: center; padding: 0; width: calc(20px + 0.7rem); }
-  .top-bar .back-to-work-label { display: none; }
-}
-
-/* Too narrow for everything (about 16rem for a guest, with Login): keep only Back to work and the
-   account menu, so the bar never runs into the sidebar. */
+/* As the bar narrows, Back to work first keeps only its icon. Then the help, apps and language icons
+   go, so the bar never runs into the sidebar. Widths fit the longest case: a guest (Login) in Dutch. */
 .top-bar { container-type: inline-size; }
-@container (max-width: 16.5rem) {
+@container (max-width: 22rem) {
+  .top-bar .back-to-work { padding: 0; width: 2.25rem; }
+  .top-bar .back-to-work-label, .top-bar .back-to-work::after { display: none; }
+}
+@container (max-width: 16rem) {
   .top-menu:has(.top-icon) { display: none; }
 }
 
 .top-menu { position: relative; }
+
+/* Title search on the left of the bar (Saved scenarios only); the menus stay on the right. */
+.top-bar > .top-search { flex: 0 1 45rem; margin-right: auto; min-width: 12rem; position: relative; }
+/* Same height as the icon buttons. */
+.top-search input {
+  background: #f1f3f4;
+  border: 0;
+  border-radius: 9999px;
+  color: #1f2937;
+  font-size: 0.875rem;
+  height: 2.25rem;
+  padding: 0 1rem 0 2.75rem;
+  width: 100%;
+}
+.top-search input::placeholder { color: #5f6368; }
+.top-search input:focus { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); outline: none; }
+.top-search-icon { color: #5f6368; left: 1rem; pointer-events: none; position: absolute; top: 50%; transform: translateY(-50%); }
+/* The clear button only shows once something is typed. */
+.top-search input:not(:placeholder-shown) { padding-right: 2.75rem; }
+.top-search-clear {
+  align-items: center;
+  border-radius: 9999px;
+  color: #5f6368;
+  display: flex;
+  height: 2rem;
+  justify-content: center;
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2rem;
+}
+.top-search-clear:hover { background: rgba(60, 64, 67, 0.1); }
+.top-search input:placeholder-shown ~ .top-search-clear { display: none; }
+
+/* With the search, items drop out as the bar narrows: first Back to work (label, then button), then
+   the help, apps and language icons, then the search; the account menu stays. Widths fit the Dutch
+   label and the search at its 12rem minimum. */
+@container (max-width: 32.25rem) {
+  .top-search ~ .back-to-work { padding: 0; width: 2.25rem; }
+  .top-search ~ .back-to-work .back-to-work-label, .top-search ~ .back-to-work::after { display: none; }
+}
+@container (max-width: 26rem) { .top-search ~ .back-to-work { display: none; } }
+@container (max-width: 23.25rem) { .top-search ~ .top-menu:has(.top-icon) { display: none; } }
+@container (max-width: 15rem) { .top-bar > .top-search { display: none; } }
 
 .top-trigger { cursor: pointer; }
 
@@ -68,7 +116,8 @@
   font-weight: 500;
   line-height: 20px;
   margin-left: 0.25rem;
-  padding: 0.35rem 0.9rem;
+  height: 2.25rem;
+  padding: 0 0.9rem;
   white-space: nowrap;
 }
 .top-name:hover { background: rgba(0, 0, 0, 0.08); }

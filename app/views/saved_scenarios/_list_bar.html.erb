@@ -1,0 +1,28 @@
+<%# The bar between the search and the table: "Clear filters" on the left while a filter or search is
+    on, the range and previous/next arrows on the right. Always rendered at the same height, so the table
+    never moves. The arrows are links inside the turbo frame, and pagy's URLs keep the filters and search. %>
+<div class="list-bar">
+  <% if filtered %>
+    <button type="button" class="list-bar-clear" data-action="column-filters#clear">
+      <%= heroicon 'x-mark', options: { class: 'w-4 h-4' } %>
+      <%= t('saved_scenarios.table.clear_filters') %>
+    </button>
+  <% end %>
+  <% if pagy.count.positive? %>
+    <div class="list-bar-pager">
+      <span class="list-bar-range"><%= t('saved_scenarios.table.range', from: pagy.from, to: pagy.to, count: pagy.count) %></span>
+      <% { previous: 'chevron-left', next: 'chevron-right' }.each do |direction, icon| %>
+        <% label = t("saved_scenarios.table.#{direction}_page") %>
+        <% if (url = pagy.page_url(direction)) %>
+          <%= link_to url, class: 'list-bar-arrow', title: label, 'aria-label': label do %>
+            <%= heroicon icon, options: { class: 'w-5 h-5' } %>
+          <% end %>
+        <% else %>
+          <button type="button" class="list-bar-arrow" disabled title="<%= label %>" aria-label="<%= label %>">
+            <%= heroicon icon, options: { class: 'w-5 h-5' } %>
+          </button>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

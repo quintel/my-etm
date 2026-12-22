@@ -1,13 +1,9 @@
--# Top bar: Back to work, then the help, apps and language menus and the account menu,
--# matching the ETModel navbar. "Back to work" sits where the New button is planned.
+-# Top bar: the help, apps and language menus, then Back to work and the account menu, matching the
+-# ETModel navbar.
 - etm_model_url = Version.find_by(tag: active_version_tag)&.model_url || 'https://energytransitionmodel.com'
 - on_collections = controller_name == 'collections' && !controller_path.include?('admin')
 .top-bar
-  - if cookies[:etm_last_visited_page].present?
-    = link_to back_to_etm_path, class: 'back-to-work', title: t('continue_working'), 'aria-label': t('continue_working') do
-      = heroicon 'arrow-uturn-left', options: { class: 'w-4 h-4' }
-      %span.back-to-work-label= t('continue_working')
-
+  = yield(:top_search)
   -# Help
   = render layout: 'layouts/top_bar/menu', locals: { id: 'help-button', label: t('top_bar.help'), title: t('top_bar.help'), trigger_class: 'top-icon', panel_class: 'help-panel', trigger: inline_svg('top_bar/question-circle.svg', class: 'top-glyph') } do
     %ul
@@ -61,6 +57,13 @@
             %span= name
             - if current
               = heroicon 'check', options: { class: 'menu-check w-4 h-4' }
+
+  -# Back to work, in the place and the width of ETModel's My Scenarios button
+  - if cookies[:etm_last_visited_page].present?
+    = link_to back_to_etm_path, class: 'back-to-work', title: t('continue_working'), 'aria-label': t('continue_working'), data: { same_width_as: t('top_bar.my_scenarios') } do
+      %span.back-to-work-content
+        = heroicon 'arrow-uturn-left', options: { class: 'w-4 h-4' }
+        %span.back-to-work-label= t('top_bar.back')
 
   -# Account
   - if current_user

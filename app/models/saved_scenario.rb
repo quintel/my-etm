@@ -16,7 +16,7 @@ class SavedScenario < ApplicationRecord
   after_update_commit { InvalidateCollectionScenarioJob.perform_later(self) }
 
   # Used by Fiterable Concern
-  FILTER_PARAMS = [ :search, :version, :featured, area_codes: [], end_years: [] ].freeze
+  FILTER_PARAMS = [ :search, :version, :featured, area_codes: [], end_years: [], version: [], visibility: [] ].freeze
 
   # Area codes to be treated the same for Filterable
   AREA_DUPS = %w[nl nl2019 nl2023].freeze
@@ -68,9 +68,16 @@ class SavedScenario < ApplicationRecord
     scenarios = scenarios.where(version: filters["version"]) if filters["version"].present?
     scenarios = scenarios.where(end_year: filters["end_years"]) if filters["end_years"].present?
     scenarios = scenarios.where(area_code: area_codes) if area_codes.present?
+    scenarios = scenarios.where(private: visibility_values(filters["visibility"])) if filters["visibility"].present?
     scenarios = scenarios.by_search(filters["search"]) if filters["search"].present?
 
     scenarios
+  end
+
+  # The "private" values matching the "public" and "private" visibility filter values. A scenario
+  # whose private flag was never set (nil) is public.
+  def self.visibility_values(visibility)
+    visibility.flat_map { |value| { "public" => [ false, nil ], "private" => [ true ] }.fetch(value, []) }
   end
 
   # Public: Destroys all scenarios which were discarded some time ago. A scenario whose Sessions

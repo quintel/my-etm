@@ -4,14 +4,13 @@ module SidebarItem
     option :title
     option :icon
     option :active, default: proc { false }
-    option :text, default: proc { "text-midnight-450" }
     option :item_count, default: proc { nil }
 
     def css_classes
       if @active
-        "text-midnight-800 hover:text-midnight-800"
+        "bg-blue-100 text-blue-700"
       else
-        "#{@text} hover:text-midnight-800"
+        "text-stone-600 hover:bg-black/5"
       end
     end
   end

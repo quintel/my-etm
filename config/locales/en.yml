@@ -187,6 +187,37 @@ en:
     unknown: Unknown user
     you: you
   saved_scenarios:
+    table:
+      owner: Owner
+      area: Area
+      end_year: Year
+      version: Version
+      title: Title
+      updated: Updated
+      visibility: Visibility
+      owned_by:
+        me: Owned by me
+        shared: Shared with me
+      filter_by:
+        area_codes: Filter by area
+        owner: Filter by owner
+        end_years: Filter by year
+        version: Filter by version
+        visibility: Filter by visibility
+      filtered: "%{label}, filtered: %{values}"
+      clear: Clear
+      clear_filters: Clear filters
+      range: "%{from}–%{to} of %{count}"
+      previous_page: Previous page
+      next_page: Next page
+      updated_ago:
+        minutes:
+          zero: Just now
+          one: 1 min ago
+          other: "%{count} min ago"
+        hours:
+          one: 1 hour ago
+          other: "%{count} hours ago"
     scenario_warning:
       desc: |
         This scenario has been affected by the recent October update of the municipal and regional datasets
@@ -204,7 +235,8 @@ en:
       warning_header: You are permanently deleting your scenario
     empty: You don't have any scenarios.
     open: Open
-    search_by_title: Filter by title
+    search_by_title: Search scenarios
+    clear_search: Clear search
     title: Saved scenarios
     owners: Owners
     collaborators: Collaborators
@@ -340,6 +372,7 @@ en:
     help: Help
     apps: Features
     account: Account
+    back: Back
     language: Language
     about: About
     documentation: Documentation

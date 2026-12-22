@@ -1,0 +1,132 @@
+/* Saved scenarios as a Drive-style table: Owner | Title | Area | Year | Version | Updated | Visibility.
+   One grid for the whole table (rows use subgrid). The narrow grey columns have sizes that never depend
+   on their content, so filtering, which changes the rows, cannot move a column; the title takes the rest.
+   As the table narrows, Version and Visibility drop out first, then Year and Area, then Updated. */
+
+.scenario-table {
+  column-gap: 1rem;
+  display: grid;
+  grid-template-columns: auto minmax(8rem, 1fr) minmax(6rem, 10rem) 4rem 5rem 7rem 2.5rem;
+}
+.scenario-head, #saved_scenarios_list, .scenario-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.scenario-head, .scenario-row { align-items: center; padding: 0 0.5rem; }
+
+.scenario-head {
+  background: rgb(253, 253, 253); /* the body background, so rows scroll out of sight behind it */
+  border-bottom: 1px solid #eceef0;
+  color: #78818c;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  height: 2.75rem;
+  position: sticky;
+  top: 3.5rem; /* pinned right under the list bar */
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.scenario-row {
+  border-bottom: 1px solid #f5f6f7;
+  color: #78818c;
+  font-size: 0.875rem;
+  height: 2.75rem;
+  transition: background 0.1s;
+}
+.scenario-row:hover { background: #f5f6f7; }
+
+.scenario-cell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.scenario-owner {
+  align-items: center;
+  border-radius: 5px;
+  display: flex;
+  font-size: 0.75rem;
+  height: 1.625rem;
+  justify-content: center;
+  width: 1.625rem;
+}
+
+.scenario-title { color: #1f2937; font-size: 0.9375rem; font-weight: 500; }
+/* Visibility: the private icon, or nothing for a public scenario. */
+.scenario-visibility { color: #78818c; display: flex; }
+
+/* Children: 1 owner, 2 title, 3 area, 4 year, 5 version, 6 updated, 7 visibility. */
+@container (max-width: 46rem) {
+  .scenario-table { grid-template-columns: auto minmax(8rem, 1fr) minmax(6rem, 10rem) 4rem 7rem; }
+  .scenario-head > :nth-child(5), .scenario-row > :nth-child(5),
+  .scenario-head > :nth-child(7), .scenario-row > :nth-child(7) { display: none; }
+}
+@container (max-width: 35rem) {
+  .scenario-table { grid-template-columns: auto minmax(6rem, 1fr) 7rem; }
+  .scenario-head > :nth-child(3), .scenario-row > :nth-child(3),
+  .scenario-head > :nth-child(4), .scenario-row > :nth-child(4) { display: none; }
+}
+@container (max-width: 23rem) {
+  .scenario-table { grid-template-columns: auto minmax(0, 1fr); }
+  .scenario-head > :nth-child(6), .scenario-row > :nth-child(6) { display: none; }
+}
+
+/* The list fills the content column. */
+.scenario-frame { container-type: inline-size; display: flex; flex-direction: column; min-height: 100%; padding-right: 0.75rem; }
+
+/* List bar: "Clear filters" left, range and arrows right. A fixed height, rendered even when empty, and
+   pinned with the column header, so neither the table nor the controls move. */
+.list-bar {
+  align-items: center;
+  background: rgb(253, 253, 253); /* the body background, so rows scroll out of sight behind it */
+  display: flex;
+  flex: none;
+  height: 3.5rem;
+  padding: 1rem 0.5rem 0; /* the space under the top bar, so nothing shifts when the list scrolls */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.list-bar-clear { align-items: center; color: #2563eb; display: inline-flex; font-size: 0.8125rem; font-weight: 500; gap: 0.25rem; }
+.list-bar-clear:hover { color: #1d4ed8; text-decoration: underline; }
+.list-bar-pager { align-items: center; display: flex; gap: 0.25rem; margin-left: auto; }
+.list-bar-range { color: #5f6368; font-size: 0.8125rem; font-variant-numeric: tabular-nums; margin-right: 0.5rem; white-space: nowrap; }
+.list-bar-arrow { align-items: center; border-radius: 9999px; color: #3c4043; display: inline-flex; height: 2.25rem; justify-content: center; width: 2.25rem; }
+.list-bar-arrow:hover { background: rgba(60, 64, 67, 0.08); }
+.list-bar-arrow:disabled { background: none; color: #c4c9ce; cursor: default; }
+
+/* Owner, Area, Year, Version and Visibility filters in the column headers. The panels reuse the top bar's .top-panel. */
+/* Flex, not a text line: an icon-only button has no text baseline and would sit too high. */
+.column-filter { display: flex; min-width: 0; position: relative; }
+.column-filter-button {
+  align-items: center;
+  border-radius: 6px;
+  display: inline-flex;
+  font-weight: 500;
+  gap: 0.25rem;
+  margin-left: -0.5rem; /* keeps the label in line with the values below */
+  max-width: calc(100% + 0.5rem);
+  padding: 0.125rem 0.375rem 0.125rem 0.5rem;
+}
+.column-filter-button:hover { background: #f1f3f4; color: #1f2937; }
+.column-filter-button.active { background: #dbedfe; color: #2563eb; }
+.column-filter-label { overflow: hidden; text-overflow: ellipsis; }
+/* Takes the chevron's 0.75rem slot, so turning a filter on or off shifts nothing. */
+.column-filter-dot { display: flex; flex: none; height: 0.75rem; justify-content: center; align-items: center; width: 0.75rem; }
+.column-filter-dot::before { background: #2563eb; border-radius: 9999px; content: ''; height: 0.375rem; width: 0.375rem; }
+
+.column-filter-panel { font-weight: 500; left: -0.5rem; max-height: 20rem; overflow-y: auto; right: auto; width: 15rem; }
+/* Year, Version and Visibility sit near the right edge, so their panels open leftwards. */
+.scenario-head > :nth-child(4) .column-filter-panel,
+.scenario-head > :nth-child(5) .column-filter-panel,
+.scenario-head > :nth-child(7) .column-filter-panel { left: auto; right: 0; }
+
+.column-filter-option { align-items: center; border-radius: 6px; cursor: pointer; display: flex; gap: 0.625rem; padding: 0.3125rem 0.625rem; }
+.column-filter-option:hover { background: #f3f4f6; }
+.column-filter-option.empty, .column-filter-option.empty .column-filter-count { color: #b8bfc6; } /* a tick would show nothing with the other filters and search */
+.column-filter-option input { border-color: #b8bfc6; border-radius: 4px; color: #2563eb; flex: none; }
+.column-filter-value { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.column-filter-count { color: #78818c; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+
+.column-filter-clear { border-radius: 6px; color: #78818c; font-weight: 500; padding: 0.3125rem 0.625rem; }
+.column-filter-clear:hover { color: #1f2937; }
+.top-panel .column-filter-clear { display: block; text-align: left; width: 100%; }
+.top-panel .column-filter-clear:hover { background: #f3f4f6; }
