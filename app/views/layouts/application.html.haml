@@ -32,7 +32,6 @@
         %div.height-0.overflow-y-auto.pr-5{class: 'basis-full lg:basis-3/4'}
           = yield
         = render partial: "layouts/block_right"
-      = render partial: "layouts/footer"
     = turbo_frame_tag :modal
     - if @not_logged_in_for_a_while
       = render partial: 'layouts/welcome_back'

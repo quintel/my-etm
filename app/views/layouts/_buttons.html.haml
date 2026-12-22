@@ -1,5 +1,76 @@
-.flex.py-5
-  .flex.basis-full{class: 'lg:basis-3/4'}
-    - if cookies[:etm_last_visited_page].present?
-      .bg-gray-100.p-2.px-5.mr-0.ml-auto.rounded-md
-        = link_to t('continue_working'), back_to_etm_path, class: 'continue-button'
+-# Top bar: Back to work, then the help, apps and language menus and the account menu,
+-# matching the ETModel navbar. "Back to work" sits where the New button is planned.
+- etm_model_url = Version.find_by(tag: active_version_tag)&.model_url || 'https://energytransitionmodel.com'
+- on_collections = controller_name == 'collections' && !controller_path.include?('admin')
+.top-bar
+  - if cookies[:etm_last_visited_page].present?
+    = link_to back_to_etm_path, class: 'back-to-work', title: t('continue_working'), 'aria-label': t('continue_working') do
+      = heroicon 'arrow-uturn-left', options: { class: 'w-4 h-4' }
+      %span.back-to-work-label= t('continue_working')
+
+  -# Help
+  = render layout: 'layouts/top_bar/menu', locals: { id: 'help-button', label: t('top_bar.help'), title: t('top_bar.help'), trigger_class: 'top-icon', panel_class: 'help-panel', trigger: inline_svg('top_bar/question-circle.svg', class: 'top-glyph') } do
+    %ul
+      %li.menu-section= t('top_bar.help')
+      %li= link_to t('top_bar.documentation'), 'https://docs.energytransitionmodel.com', class: 'menu-link', target: '_blank', rel: 'noopener noreferrer'
+      %li= link_to t('top_bar.releases'), 'https://docs.energytransitionmodel.com/main/releases/', class: 'menu-link', target: '_blank', rel: 'noopener noreferrer'
+      %li= link_to t('top_bar.contact'), contact_path, class: 'menu-link'
+      %li.menu-section= t('top_bar.about')
+      %li= link_to t('top_bar.about_etm'), "#{etm_model_url}/about", class: 'menu-link'
+      %li= link_to t('top_bar.collaborate'), collaborate_path, class: 'menu-link'
+      %li.menu-legal
+        = link_to t('footer.privacy'), privacy_path
+        %span{ 'aria-hidden': 'true' } ·
+        = link_to t('footer.terms'), terms_path
+
+  -# Apps
+  - apps = []
+  - apps << { name: t('top_bar.my_scenarios'), description: t('top_bar.my_scenarios_description'), url: saved_scenarios_path, heroicon: 'folder-open', current: !on_collections }
+  - apps << { name: t('top_bar.single_scenario'), description: t('top_bar.single_scenario_description'), url: etm_model_url, icon: 'apps/single_scenario.svg', same_tab: true }
+  - apps << { name: t('top_bar.collections'), description: t('top_bar.collections_description'), url: collections_path, icon: 'apps/multi_year_charts.svg', current: on_collections }
+  - apps << { name: 'PyETM', description: t('top_bar.pyetm_description'), url: 'https://quintel.github.io/pyetm/', icon: 'apps/pyetm_logo.png' }
+  - apps << { name: 'API', description: t('top_bar.api_description'), url: 'https://docs.energytransitionmodel.com/api/intro', icon: 'apps/rubik.png' }
+  - apps << { name: 'Dataset Manager', description: t('top_bar.dataset_manager_description'), url: 'https://data.energytransitionmodel.com/', icon: 'apps/local_global.svg' }
+  = render layout: 'layouts/top_bar/menu', locals: { id: 'apps-button', label: t('top_bar.apps'), title: t('top_bar.apps'), trigger_class: 'top-icon', panel_class: 'apps-panel', trigger: inline_svg('top_bar/th.svg', class: 'top-glyph') } do
+    %ul
+      %li.menu-section= t('top_bar.apps')
+      - apps.each do |app|
+        - external = app[:url].to_s.start_with?('http') && !app[:same_tab]
+        %li
+          = link_to app[:url], class: ['app-link', ('current' if app[:current])].compact.join(' '), 'aria-current': (app[:current] ? 'page' : nil), target: (external ? '_blank' : nil), rel: (external ? 'noopener noreferrer' : nil) do
+            %span.app-icon
+              - if app[:icon]
+                = image_tag app[:icon], alt: ''
+              - else
+                = heroicon app[:heroicon], options: { class: 'w-5 h-5' }
+            %span.app-text
+              %span.app-name= app[:name]
+              %span.app-description= app[:description]
+            - if app[:current]
+              = heroicon 'check', options: { class: 'app-check w-4 h-4' }
+
+  -# Language
+  - languages = { 'en' => 'English', 'nl' => 'Nederlands' }
+  = render layout: 'layouts/top_bar/menu', locals: { id: 'language-button', label: "#{t('top_bar.language')}: #{languages[I18n.locale.to_s]}", title: t('top_bar.language'), trigger_class: 'top-icon', panel_class: 'language-panel', trigger: inline_svg('top_bar/globe.svg', class: 'top-glyph') } do
+    %ul
+      %li.menu-section= t('top_bar.language')
+      - languages.each do |code, name|
+        - current = I18n.locale.to_s == code
+        %li
+          = link_to "?#{request.query_parameters.merge('locale' => code).to_query}", class: ['menu-link', ('current' if current)].compact.join(' '), lang: code, 'aria-current': (current ? 'true' : nil) do
+            %span= name
+            - if current
+              = heroicon 'check', options: { class: 'menu-check w-4 h-4' }
+
+  -# Account
+  - if current_user
+    = render layout: 'layouts/top_bar/menu', locals: { id: 'account-button', label: t('top_bar.account'), title: t('top_bar.account'), trigger_class: 'top-account', panel_class: 'account-panel', trigger: inline_svg('top_bar/user.svg', class: 'top-glyph') } do
+      %ul
+        %li.menu-section= t('top_bar.account')
+        %li.account-who
+          %span= current_user.name
+          %span= current_user.email
+        %li= link_to t('top_bar.account_settings'), identity_profile_path, class: 'menu-link'
+        %li= link_to t('top_bar.sign_out'), destroy_user_session_path, class: 'menu-link', data: { turbo: false }
+  - else
+    = link_to t('sidebar.login'), new_user_session_path, class: 'top-name'
