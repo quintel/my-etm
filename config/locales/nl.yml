@@ -412,6 +412,7 @@ nl:
     help: Help
     apps: Features
     account: Account
+    back: Terug
     language: Taal
     about: Over
     documentation: Documentatie
