@@ -382,7 +382,8 @@ nl:
         nieuwe jasje van jouw scenarios te bekijken?
   top_bar:
     help: Help
-    apps: Apps
+    apps: Features
+    account: Account
     language: Taal
     about: Over
     documentation: Documentatie

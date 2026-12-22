@@ -338,7 +338,8 @@ en:
         All account options are still available. Are you ready for the big reveal?
   top_bar:
     help: Help
-    apps: Apps
+    apps: Features
+    account: Account
     language: Language
     about: About
     documentation: Documentation

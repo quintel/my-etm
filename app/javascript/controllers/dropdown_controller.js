@@ -2,7 +2,7 @@ import { TransitionController, useClickOutside } from "stimulus-use";
 import { createFocusTrap } from "focus-trap";
 
 export default class extends TransitionController {
-  static targets = ["content", "chevron"];
+  static targets = ["content"];
 
   constructor(...args) {
     super(...args);
@@ -22,20 +22,12 @@ export default class extends TransitionController {
     this.enter();
     this.focusTrap.activate();
     window.addEventListener("keyup", this.closeWithKeyboard);
-
-    if (this.hasChevronTarget) {
-      this.chevronTarget.classList.add('rotate-180');
-    }
   }
 
   close() {
     this.leave();
     this.focusTrap.deactivate();
     window.removeEventListener("keyup", this.closeWithKeyboard);
-
-    if (this.hasChevronTarget) {
-      this.chevronTarget.classList.remove('rotate-180');
-    }
   }
 
   closeWithKeyboard(event) {

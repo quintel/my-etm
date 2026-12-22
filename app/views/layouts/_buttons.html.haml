@@ -33,6 +33,7 @@
   - apps << { name: 'Dataset Manager', description: t('top_bar.dataset_manager_description'), url: 'https://data.energytransitionmodel.com/', icon: 'apps/local_global.svg' }
   = render layout: 'layouts/top_bar/menu', locals: { id: 'apps-button', label: t('top_bar.apps'), title: t('top_bar.apps'), trigger_class: 'top-icon', panel_class: 'apps-panel', trigger: inline_svg('top_bar/th.svg', class: 'top-glyph') } do
     %ul
+      %li.menu-section= t('top_bar.apps')
       - apps.each do |app|
         - external = app[:url].to_s.start_with?('http') && !app[:same_tab]
         %li
@@ -63,14 +64,13 @@
 
   -# Account
   - if current_user
-    = render layout: 'layouts/top_bar/menu', locals: { id: 'account-button', label: current_user.name, trigger_class: 'top-name', panel_class: 'account-panel', trigger: safe_join([content_tag(:span, current_user.name), inline_svg('top_bar/caret-down.svg', class: 'top-caret', data: { 'dropdown-target': 'chevron' })]) } do
+    = render layout: 'layouts/top_bar/menu', locals: { id: 'account-button', label: t('top_bar.account'), title: t('top_bar.account'), trigger_class: 'top-account', panel_class: 'account-panel', trigger: inline_svg('top_bar/user.svg', class: 'top-glyph') } do
       %ul
+        %li.menu-section= t('top_bar.account')
         %li.account-who
-          %span.account-name= current_user.name
-          %span.account-email= current_user.email
-        %li.menu-sep
+          %span= current_user.name
+          %span= current_user.email
         %li= link_to t('top_bar.account_settings'), identity_profile_path, class: 'menu-link'
-        %li.menu-sep
         %li= link_to t('top_bar.sign_out'), destroy_user_session_path, class: 'menu-link', data: { turbo: false }
   - else
     = link_to t('sidebar.login'), new_user_session_path, class: 'top-name'
