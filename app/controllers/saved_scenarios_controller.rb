@@ -7,6 +7,12 @@ class SavedScenariosController < ApplicationController
   # What each table row reads (owner, version), loaded once per page instead of once per row.
   ROW_PRELOADS = [ :version, { saved_scenario_users: :user } ].freeze
 
+  # The Owner filter's values and the roles they stand for. A co-owner counts as owner.
+  OWNER_ROLES = {
+    "me" => [ User::Roles.index_of(:scenario_owner) ],
+    "shared" => [ User::Roles.index_of(:scenario_viewer), User::Roles.index_of(:scenario_collaborator) ]
+  }.freeze
+
   load_resource only: %i[discard undiscard publish unpublish confirm_destroy]
   load_and_authorize_resource only: %i[show edit update destroy]
 
@@ -36,6 +42,10 @@ class SavedScenariosController < ApplicationController
       .available
       .includes(*ROW_PRELOADS)
       .reorder(updated_at: :desc) # SavedScenario.filter sorts by creation date
+    # viewable_by? joins the current user's own row, so this is their role on each scenario.
+    if params[:owner].present?
+      filtered = filtered.where(saved_scenario_users: { role_id: OWNER_ROLES.values_at(*params[:owner]).flatten.compact })
+    end
 
     @pagy_saved_scenarios, @saved_scenarios = pagy(filtered, limit: PER_PAGE)
     load_column_filters
@@ -157,14 +167,14 @@ class SavedScenariosController < ApplicationController
     @saved_scenario = SavedScenario.find(params[:id])
   end
 
-  # The values the Area, Year, Version and Visibility column headers can filter on, and the values ticked in
+  # The values the Area, Year, Version, Visibility and Owner column headers can filter on, and the values ticked in
   # this request. Each value lists all of the user's scenarios, so a ticked value never disappears;
   # its count follows the search and the other columns' filters, so it shows what a tick would add.
   def load_column_filters
     scenarios = current_user.saved_scenarios.available
     all = column_filter_combos(scenarios)
     matching = params[:search].present? ? column_filter_combos(scenarios.by_search(params[:search])) : all
-    keys = %i[area_codes end_years version visibility]
+    keys = %i[area_codes end_years version visibility owner]
 
     @selected_filters = keys.index_with { |key| Array(params[key]).map(&:to_s) }
     @selected_filters[:area_codes] = @selected_filters[:area_codes].map { |code| dutch_area(code) }
@@ -187,15 +197,17 @@ class SavedScenariosController < ApplicationController
         .sort_by { |version| [ version.default ? 0 : 1, -(version.released_on || Date.new).jd, -version.id ] }
         .map { |version| option.(2, version.id.to_s, version.label) },
       # Both values always, public first, so the panel reads the same for every user.
-      visibility: %w[public private].map { |value| option.(3, value, t("scenario_bar.private.#{value == 'private'}")) }
+      visibility: %w[public private].map { |value| option.(3, value, t("scenario_bar.private.#{value == 'private'}")) },
+      owner: OWNER_ROLES.keys.map { |value| option.(4, value, t("saved_scenarios.table.owned_by.#{value}")) }
     }
   end
 
-  # How many scenarios have each [area, year, version, visibility], as strings, in one query.
+  # How many scenarios have each [area, year, version, visibility, owner], as strings, in one query.
   def column_filter_combos(scenarios)
-    scenarios.group(:area_code, :end_year, :version_id, :private).count
-      .each_with_object(Hash.new(0)) do |((area, year, version, private), count), combos|
-        combos[[ dutch_area(area), year.to_s, version.to_s, private ? "private" : "public" ]] += count
+    scenarios.group(:area_code, :end_year, :version_id, :private, "saved_scenario_users.role_id").count
+      .each_with_object(Hash.new(0)) do |((area, year, version, private, role), count), combos|
+        owner = OWNER_ROLES.find { |_, roles| roles.include?(role) }&.first
+        combos[[ dutch_area(area), year.to_s, version.to_s, private ? "private" : "public", owner ]] += count
       end
   end
 

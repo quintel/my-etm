@@ -46,7 +46,6 @@
   font-size: 0.75rem;
   height: 1.625rem;
   justify-content: center;
-  justify-self: center; /* centred under the Owner header */
   width: 1.625rem;
 }
 
@@ -94,7 +93,7 @@
 .list-bar-arrow:hover { background: rgba(60, 64, 67, 0.08); }
 .list-bar-arrow:disabled { background: none; color: #c4c9ce; cursor: default; }
 
-/* Area, Year, Version and Visibility filters in the column headers. The panels reuse the top bar's .top-panel. */
+/* Owner, Area, Year, Version and Visibility filters in the column headers. The panels reuse the top bar's .top-panel. */
 /* Flex, not a text line: an icon-only button has no text baseline and would sit too high. */
 .column-filter { display: flex; min-width: 0; position: relative; }
 .column-filter-button {

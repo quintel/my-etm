@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The Area, Year and Version filters in the Saved scenarios table header. Each tick submits the
+// The Owner, Area, Year, Version and Visibility filters in the Saved scenarios table header. Each tick submits the
 // top-bar search form (the checkboxes belong to it), which re-renders the turbo frame. This
 // controller sits on the frame element itself, which stays while its content is replaced, so it
 // can reopen the same panel and refocus the same checkbox after every re-render.

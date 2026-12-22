@@ -6,7 +6,7 @@
         filtered: @selected_filters.values.any?(&:present?) || params[:search].present? %>
   <div class="scenario-table">
     <div class="scenario-head">
-      <span><%= t('saved_scenarios.table.owner') %></span>
+      <%= render 'saved_scenarios/column_filter', key: :owner, label: t('saved_scenarios.table.owner'), options: @column_filters[:owner], selected: @selected_filters[:owner] %>
       <span><%= t('saved_scenarios.table.title') %></span>
       <%= render 'saved_scenarios/column_filter', key: :area_codes, label: t('saved_scenarios.table.area'), options: @column_filters[:area_codes], selected: @selected_filters[:area_codes] %>
       <%= render 'saved_scenarios/column_filter', key: :end_years, label: t('saved_scenarios.table.end_year'), options: @column_filters[:end_years], selected: @selected_filters[:end_years] %>

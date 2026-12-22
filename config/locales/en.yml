@@ -195,8 +195,12 @@ en:
       title: Title
       updated: Updated
       visibility: Visibility
+      owned_by:
+        me: Owned by me
+        shared: Shared with me
       filter_by:
         area_codes: Filter by area
+        owner: Filter by owner
         end_years: Filter by year
         version: Filter by version
         visibility: Filter by visibility

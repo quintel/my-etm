@@ -235,8 +235,12 @@ nl:
       title: Titel
       updated: Bijgewerkt
       visibility: Zichtbaarheid
+      owned_by:
+        me: Van mij
+        shared: Gedeeld met mij
       filter_by:
         area_codes: Filter op gebied
+        owner: Filter op eigenaar
         end_years: Filter op jaar
         version: Filter op versie
         visibility: Filter op zichtbaarheid

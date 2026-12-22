@@ -126,6 +126,92 @@ RSpec.describe "/saved_scenarios", type: :request do
       expect(public_page.css('.scenario-row .scenario-visibility [role=img]')).to be_empty
     end
 
+    describe 'on owner' do
+      # Methods, not lets: these tests read several responses.
+      def page = Nokogiri::HTML(response.body)
+      def titles = page.css('.scenario-row .scenario-title').map(&:text)
+      def owner_options = page.css('#column_filter_owner label').map { |l| l.text.squish }
+
+      # The tag's letter, tooltip and whether it is blue, for the scenario with this title
+      def tag(title)
+        tag = page.css('.scenario-row').find { |row| row.css('.scenario-title').text == title }.css('.scenario-owner').first
+        [ tag.text, tag['title'], tag['class'].include?('bg-midnight-900') ]
+      end
+
+      def share(title, role, owner: colleague, **attributes)
+        scenario = FactoryBot.create(:saved_scenario, user: owner, title:, **attributes)
+        FactoryBot.create(:saved_scenario_user, saved_scenario: scenario, user:, role_id: User::Roles.index_of(role))
+      end
+
+      let(:user) { FactoryBot.create(:user, name: 'Mia Me') }
+      let(:colleague) { FactoryBot.create(:user, name: 'Colin Colleague') }
+
+      before do
+        share('Viewed', :scenario_viewer, area_code: 'nl2019', end_year: 2030)
+        share('Collaborated', :scenario_collaborator)
+        share('Co-owned', :scenario_owner)
+      end
+
+      it 'counts a co-owned scenario as owned, and viewed and collaborated ones as shared' do
+        get saved_scenarios_url
+        expect(owner_options).to eq([ 'Owned by me 5', 'Shared with me 2' ])
+
+        get list_saved_scenarios_url, params: { owner: [ 'me' ] }
+        expect(titles).to include('Co-owned').and have_attributes(size: 5)
+        expect(page.css('.column-filter-button.active').map { |b| b['aria-label'] }).to eq([ 'Owner, filtered: Owned by me' ])
+
+        get list_saved_scenarios_url, params: { owner: [ 'shared' ] }
+        expect(titles).to contain_exactly('Viewed', 'Collaborated')
+      end
+
+      it 'shows everything with both ticked' do
+        get list_saved_scenarios_url, params: { owner: %w[me shared] }
+
+        expect(titles.size).to eq(7)
+      end
+
+      it 'combines with the search and the other filters, in the list and the counts' do
+        get list_saved_scenarios_url, params: { owner: [ 'shared' ], area_codes: [ 'nl' ], end_years: [ '2030' ] }
+        expect(titles).to eq([ 'Viewed' ])
+        expect(owner_options).to eq([ 'Owned by me 1', 'Shared with me 1' ])
+
+        get list_saved_scenarios_url, params: { owner: [ 'me' ], search: 'Viewed' }
+        expect(titles).to be_empty
+        expect(owner_options).to eq([ 'Owned by me 0', 'Shared with me 1' ])
+      end
+
+      it 'keeps both options for a user without shared scenarios' do
+        sign_in(admin)
+        get saved_scenarios_url
+
+        expect(owner_options).to eq([ 'Owned by me 1', 'Shared with me 0' ])
+      end
+
+      it 'keeps the filter while paging' do
+        stub_const('SavedScenariosController::PER_PAGE', 1)
+        get list_saved_scenarios_url, params: { owner: [ 'shared' ] }
+        get page.css('.list-bar-arrow[href]').first['href']
+
+        expect(page.css('.list-bar-range').text).to eq('2–2 of 2')
+      end
+
+      it "shows the user's own letter in blue and another owner's in grey, naming every owner" do
+        [ saved_scenarios_url, list_saved_scenarios_url(owner: %w[me shared]) ].each do |url|
+          get url
+
+          expect(tag('Co-owned')).to eq([ 'M', 'Mia Me, Colin Colleague', true ])
+          expect(tag('Viewed')).to eq([ 'C', 'Colin Colleague', false ])
+        end
+      end
+
+      it 'ignores an unknown value without failing' do
+        get list_saved_scenarios_url, params: { owner: [ 'nobody' ] }
+
+        expect(response).to be_successful
+        expect(titles).to be_empty
+      end
+    end
+
     it 'names the visibility header for screen readers only' do
       get saved_scenarios_url
 
