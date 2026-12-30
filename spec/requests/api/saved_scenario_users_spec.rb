@@ -125,6 +125,49 @@ RSpec.describe 'Api::SavedScenarioUsers', type: :request, api: true do
         )
       end
     end
+
+    context 'with a user id' do
+      let(:other_user) { create(:user) }
+
+      def add_members(*items)
+        post("/api/v1/saved_scenarios/#{saved_scenario.id}/users", as: :json,
+          headers: access_token_header(user, :delete),
+          params: { saved_scenario_users: items })
+      end
+
+      it 'refuses it' do
+        add_members({ user_id: other_user.id, role: 'scenario_viewer' })
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(JSON.parse(response.body)).to eq('errors' => [ 'user_id is not accepted, use user_email' ])
+      end
+
+      it 'refuses an unknown user id' do
+        add_members({ user_id: other_user.id, role: 'scenario_viewer' })
+        existing = [ response.status, response.body ]
+
+        add_members({ user_id: User.maximum(:id) + 1, role: 'scenario_viewer' })
+
+        expect([ response.status, response.body ]).to eq(existing)
+      end
+
+      it 'adds nobody when another item has an email' do
+        expect do
+          add_members(
+            { user_email: 'viewer@test.com', role: 'scenario_viewer' },
+            { user_id: other_user.id, role: 'scenario_viewer' }
+          )
+        end.not_to change(SavedScenarioUser, :count)
+
+        expect(JSON.parse(response.body)).to eq('errors' => [ 'user_id is not accepted, use user_email' ])
+      end
+
+      it 'accepts an email with an empty user id' do
+        add_members({ user_id: nil, user_email: 'viewer@test.com', role: 'scenario_viewer' })
+
+        expect(response).to have_http_status(:created)
+      end
+    end
   end
 
   describe 'PUT /api/v1/saved_scenarios/:id/users' do
