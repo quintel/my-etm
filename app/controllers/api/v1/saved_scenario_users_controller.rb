@@ -18,6 +18,8 @@ module Api
         authorize!(:destroy, @saved_scenario)
       end
 
+      before_action :reject_user_id, only: %i[create]
+
       def index
         render json: @saved_scenario.saved_scenario_users
       end
@@ -104,6 +106,14 @@ module Api
         return false unless result.respond_to?(:items)
 
         result.items.any? { |item| item.code == :not_found }
+      end
+
+      # A new member is named by email, as in v4.
+      def reject_user_id
+        return unless permitted_params[:saved_scenario_users]&.any? { |item| item[:user_id].present? }
+
+        render json: { errors: [ "user_id is not accepted, use user_email" ] },
+          status: :unprocessable_entity
       end
 
       def permitted_params
